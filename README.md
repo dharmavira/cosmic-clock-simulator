@@ -1,14 +1,14 @@
 # Cosmic Clock of Kāla — Browser Simulator
 
-**v0.10 visual assembly preview**
+**v0.11 cosmographic integration preview**
 
 [Launch the interactive simulator](https://dharmavira.github.io/cosmic-clock-simulator/)
 
-- Assembled: a translucent egg-shaped enclosure around the simplified mechanical layout.
-- Exploded: separate the base, planetary cassettes, lunar carrier, and Dhruva reference.
-- Astronomical: the original directional visualization and four mathematical variants.
-- Playback defaults to one handwheel turn (one model day) every four seconds. Reverse, step, adjust speed, orbit, zoom, and toggle the egg and labels.
+- **Cosmos:** translucent egg, stationary Bhūmaṇḍala reference plane, inclined lower astronomical carrier, Dhruva, Ananta support, internal Garbhodaka waters, and upper spatial registers.
+- **Bhūmaṇḍala:** inspect the seven dvīpas and surrounding oceans; highlight each region and Mānasottara's registered midpoint. A shifted-logarithmic display improves readability; linear mode shows the adopted radial proportions. The outer extent beyond the seven oceans is displayed without an invented Lokāloka boundary.
+- **Mechanism**, **Exploded**, **Astronomical:** retain the interactive v0.10 mechanical and directional views.
+- All astronomical phases and greater-calendar readings are driven by the same handwheel input. The upper-loka rings are stationary spatial registrations, not independent orbiting bodies.
 
-Requires a WebGL-capable browser; no downloads or external libraries. H1-R is the nominal hardware layout; the other variants are virtual phase comparisons. The symbolic phase formulas are unchanged from v0.9. Approximate geometry and representative static gear banks are a visualization, not a fabrication model or bench validation. The final mechanical eclipse hardware and guard design are not shown as complete.
+The elevation is schematic and intentionally magnifies the lower mechanism. The horizontal datum is a transparent visualization of the registration, not a clearance-checked physical plate. Geometry, enclosure, and hardware are concepts, not fabrication drawings. The adopted radial data are display registrations, not heliocentric planetary orbits.
 
-Only this standalone public viewer and guide are included. Detailed CAD, research, engineering documentation and validation remain private.
+WebGL-capable browser required; no downloads or external libraries. The public viewer includes only the visual registers and their necessary client-side phase calculations. The book, detailed research, engineering documentation, CAD, validation, and mechanical fabrication geometry remain private.
