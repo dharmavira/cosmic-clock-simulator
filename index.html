@@ -2,26 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cosmic Clock of Kāla · v0.12</title>
+<title>Cosmic Clock of Kāla · v0.13</title>
 <style>
 :root{color-scheme:dark;--bg:#10191b;--panel:#172426;--line:#314446;--text:#ece7d9;--muted:#a0b4b1;--gold:#d8b776;--accent:#a6d0c4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:6px;background:#202e30;padding:9px 10px;cursor:pointer}button:hover,select:hover{border-color:#7faaa1}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true],button.active{background:#334541;border-color:#91b7a9;color:#ecf8f0}button.primary{background:#d8b776;color:#20251f;border:1px solid #d8b776;font-weight:700}button.primary:hover{background:#f0cf8a}button:disabled{opacity:.45;cursor:default}button.small{font-size:12px;padding:7px 10px}
 header{height:84px;display:flex;align-items:center;justify-content:space-between;padding:16px 24px;gap:16px;border-bottom:1px solid var(--line);background:#121d1f}h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;font-size:clamp(23px,3vw,34px);margin:0;color:#f2e7cd}.version{font-size:11px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-top:3px}.modes{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:9px;background:#0e191a}.modes button{border:0;background:transparent;padding:9px 11px;color:var(--muted);font-size:13px;white-space:nowrap}.modes button.active{background:#334541;color:#eee9db}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;height:calc(100dvh - 84px);min-height:0}.stage{position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 50% 45%,#253c3c 0%,#152526 45%,#101b1e 80%,#0f181a 100%)}#view,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}#view{touch-action:none;cursor:grab}#view:active{cursor:grabbing}#overlay{pointer-events:none}.stageInfo{position:absolute;left:20px;top:20px;max-width:240px;pointer-events:none}.stageInfo strong{font-family:Georgia,serif;font-weight:400;color:var(--gold);font-size:22px}.stageInfo p{font-size:12px;color:var(--muted);margin:5px 0;line-height:1.5}.viewTools{position:absolute;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.viewTools button{background:#132224e8}.stageBottom{position:absolute;bottom:15px;left:17px;right:17px;display:flex;justify-content:space-between;gap:12px;color:#9eb4b0;font-size:11px;pointer-events:none}.side{min-height:0;padding:22px 18px 18px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:19px;overflow:auto}.smallcaps{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.115em;text-transform:uppercase}.counter{font-size:37px;font-weight:450;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.2;overflow-wrap:anywhere}.unit{color:var(--muted);font-size:12px;margin-top:3px}.row{display:flex;gap:7px;align-items:center}.row>*{flex:1;min-width:0}.row label{flex:none}.control{display:grid;gap:6px;margin-top:10px}label{font-size:12px;color:var(--muted)}input[type=number],select{width:100%;min-width:0}input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;margin:0}.rangeEnds{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.divider{border-top:1px solid var(--line);padding-top:16px}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.readout{background:#121e20;border-radius:6px;border:1px solid #2b3d3f;padding:9px}.readout span{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;padding-top:4px}.note{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.note strong{color:#e6dec8;font-weight:600}.link{color:var(--accent);font-size:12px;text-decoration:none}.status{font-size:12px;color:var(--accent);min-height:1em}.error{position:absolute;inset:30% 10%;display:none;text-align:center;background:#132224;padding:25px;border-radius:12px;border:1px solid var(--line)}
 .ringDetails{font-size:12px;color:var(--muted);margin-top:8px}.ringDetails summary{cursor:pointer;color:var(--accent)}#ringLedger{display:grid;gap:3px;margin-top:8px}.ledgerRow{display:grid;grid-template-columns:9px 1fr auto;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #293b3d;font-size:11px}.ledgerSwatch{width:9px;height:9px;border-radius:2px}.ledgerRow span:last-child{font-variant-numeric:tabular-nums;color:#c1cec8}.cosmicReadout{display:grid;gap:6px}.cosmicRow{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted)}.cosmicRow strong{font-variant-numeric:tabular-nums;color:#e1d1a8;font-weight:500}
-@media(max-width:800px){header{height:auto;padding:13px 14px;align-items:flex-start;flex-direction:column;gap:10px}.layout{grid-template-columns:1fr;height:auto}.stage{min-height:min(65vh,600px)}.side{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:15px}.viewTools{top:10px;right:8px}.stageInfo{left:12px;top:12px;max-width:155px}.stageInfo strong{font-size:17px}.stageInfo p{font-size:10px}.stageBottom{font-size:10px;left:10px;right:10px}.modes{width:100%;flex-wrap:wrap}.modes button{flex:1;padding:8px 4px;font-size:11px}}
+@media(max-width:940px){header{height:auto;padding:13px 14px;align-items:flex-start;flex-direction:column;gap:10px}.layout{grid-template-columns:1fr;height:auto}.stage{min-height:min(65vh,600px)}.side{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:15px}.viewTools{top:10px;right:8px}.stageInfo{left:12px;top:12px;max-width:155px}.stageInfo strong{font-size:17px}.stageInfo p{font-size:10px}.stageBottom{font-size:10px;left:10px;right:10px}.modes{width:100%;flex-wrap:wrap}.modes button{flex:1;padding:8px 4px;font-size:11px}}
 @media(max-width:500px){.side{display:flex;padding:16px}.stage{min-height:480px}.stageInfo p{display:none}.viewTools button{padding:6px 7px;font-size:10px}.counter{font-size:30px}}
+
+.wallPicker{border-top:1px solid var(--line);padding-top:15px}.wallPicker a{display:block;margin-top:9px;background:#334541;border:1px solid #91b7a9;color:#eaf5ef;text-align:center;padding:9px 10px;text-decoration:none;border-radius:6px;font-size:13px}.wallPicker a:hover{background:#475a54}.wallStatus{display:none;max-width:400px;text-align:right;font-size:14px;color:var(--accent);font-variant-numeric:tabular-nums}.wallStatus.warn{color:#f6bb82}.wallReadouts{display:none;position:absolute;bottom:20px;left:22px;right:22px;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr));pointer-events:none}.wallReadouts div{background:#142123ed;border:1px solid #45605c;border-radius:8px;padding:12px 15px;min-width:0}.wallReadouts span{color:var(--muted);font-size:12px;display:block}.wallReadouts strong{font-size:clamp(16px,2vw,30px);font-weight:500;font-variant-numeric:tabular-nums;display:block;color:#f0d59d;overflow-wrap:anywhere}.wall .side,.wall .modes,.wall .viewTools,.wall .stageBottom{display:none}.wall .layout{display:block;height:calc(100dvh - 84px)}.wall .stage{height:100%;min-height:0}.wall .wallStatus{display:block}.wall .wallReadouts{display:grid}.wall #view{cursor:default;pointer-events:none}.wall .stageInfo{max-width:350px}.wall .stageInfo p{font-size:14px}.wall .stageInfo strong{font-size:28px}
+@media(max-width:600px){.wall .wallReadouts{grid-template-columns:1fr 1fr;bottom:10px;left:10px;right:10px}.wall .wallReadouts div{padding:8px}.wall .wallStatus{font-size:11px;text-align:left}.wall .stageInfo strong{font-size:18px}.wall .stageInfo p{display:none}}
 </style>
 </head>
 <body>
-<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.12 · mechanical separation</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav></header>
+<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.13 · visitor-driven exhibit</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
 <main class="layout">
 <section class="stage" aria-label="Interactive three-dimensional clock">
 <canvas id="view" aria-label="3D Cosmic Clock, drag to rotate and scroll to zoom"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
 <div class="stageInfo"><strong id="sceneTitle">The complete Brahmāṇḍa</strong><p id="sceneSubtitle">Stationary horizontal register, inclined lower carrier, and the greater temporal hierarchy.</p></div>
-<div class="viewTools"><button id="plane" class="small" aria-pressed="true">Rings on</button><button id="shell" class="small" aria-pressed="true" title="Toggle translucent egg enclosure">Egg on</button><button id="labels" class="small" aria-pressed="true">Labels on</button><button id="fit" class="small">Reset view</button></div>
+<div class="viewTools"><button id="plane" class="small" aria-pressed="true">Rings on</button><button id="shell" class="small" aria-pressed="true" title="Toggle translucent egg enclosure">Egg on</button><button id="service" class="small" aria-pressed="false">Service panel closed</button><button id="labels" class="small" aria-pressed="true">Labels on</button><button id="fit" class="small">Reset view</button></div>
 <div class="stageBottom"><span>Drag to rotate · scroll or pinch to zoom</span><span id="sceneFoot">Schematic elevation · ring display uses a shifted logarithmic scale</span></div>
-<div class="error" id="error"><h2>3D rendering unavailable</h2><p>This interactive preview requires WebGL. Try opening it in a current browser with graphics acceleration enabled.</p></div>
+<div class="wallReadouts" aria-label="Wall clock phase readouts"><div><span>Model day · measured input</span><strong id="wallDay">—</strong></div><div><span>Annual angle</span><strong id="wallAnnual">—</strong></div><div><span>Lunar sidereal angle</span><strong id="wallMoon">—</strong></div><div><span>Mean eclipse candidate · nominal</span><strong id="wallEclipse">—</strong></div></div><div class="error" id="error"><h2>3D rendering unavailable</h2><p>This interactive preview requires WebGL. Try opening it in a current browser with graphics acceleration enabled.</p></div>
 </section>
 <aside class="side">
 <div id="geometryPanel"><div class="smallcaps">Cosmographic register</div>
@@ -35,7 +38,7 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 <div class="control"><label for="speed">Playback speed</label><select id="speed"><option value="0.05">Very slow · one turn / 20 s</option><option value="0.25" selected>Handwheel · one turn / 4 s</option><option value="1">One day / s</option><option value="5">Five days / s</option><option value="30">One month / s</option><option value="365.25636">One year / s</option></select></div>
 <div class="control"><label>Direction</label><div class="row"><button id="reverse" aria-pressed="false">Reverse</button><button id="forward" aria-pressed="true">Forward</button></div></div>
 </div>
-<div class="divider"><div class="smallcaps">Time &amp; model</div><div class="control"><label for="day">Go to model day</label><input id="day" type="number" step="0.01" value="0"></div><div class="control"><label for="slider">Scrub time</label><input id="slider" type="range" min="-365.25636" max="365.25636" step="0.01" value="0"><div class="rangeEnds"><span>−1 year</span><span>+1 year</span></div></div><div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div><p class="note" style="margin-top:8px">H1-R is the nominal CAD configuration. Other variants are virtual phase comparisons.</p></div>
+<div class="wallPicker" id="wallPicker"><div class="smallcaps">Museum wall screens · demo</div><div class="control"><label for="wallSelect">Display view</label><select id="wallSelect"><option value="construction">Visitor-driven assembly</option><option value="cosmos">Complete Brahmāṇḍa</option><option value="assembly">Mechanism close-up</option><option value="exploded">Exploded mechanism</option><option value="plan">Bhūmaṇḍala plan</option><option value="sky">Astronomical &amp; eclipse</option></select></div><a id="wallLink" target="_blank" rel="noopener" href="#">Open synchronized wall screen <span aria-hidden="true">↗</span></a><p class="note" style="margin-top:8px">Open multiple views in this browser profile. They follow this controller without independent time inputs. The physical encoder bridge is a separate installation task.</p></div><div class="divider"><div class="smallcaps">Time &amp; model</div><div class="control"><label for="day">Go to model day</label><input id="day" type="number" step="0.01" value="0"></div><div class="control"><label for="slider">Scrub time</label><input id="slider" type="range" min="-365.25636" max="365.25636" step="0.01" value="0"><div class="rangeEnds"><span>−1 year</span><span>+1 year</span></div></div><div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div><p class="note" style="margin-top:8px">H1-R is the nominal CAD configuration. Other variants are virtual phase comparisons.</p></div>
 <div class="divider"><div class="smallcaps" style="margin-bottom:10px">Phase registers</div><div class="readouts"><div class="readout"><span>Annual angle</span><strong id="annual">0.00°</strong></div><div class="readout"><span>Daily reference</span><strong id="daily">0.00°</strong></div><div class="readout"><span>Lunar phase</span><strong id="lunar">180.00°</strong></div><div class="readout"><span>Nodal distance</span><strong id="nodal">0.00°</strong></div></div></div>
 <div id="cosmicRegisters" class="divider"><div class="smallcaps" style="margin-bottom:9px">Greater time registers</div><div id="cosmicReadout" class="cosmicReadout"></div><p class="note" style="margin-top:8px">Unwrapped revolutions from the illustrative epoch. Every register uses the same accumulated input. The upper lokas themselves have no assigned rotation rates.</p></div>
 <p class="note"><strong>One input, one day per turn.</strong> Phase calculations are unchanged from v0.9. Construction is a simplified visualization of the independent annular frame and enclosure reservation, not fabrication CAD. Exact engineering calculations remain private. A shared metric scale for the entire instrument is not claimed. </p>
@@ -55,7 +58,55 @@ function phases(N,model){
  let nd=Math.abs(((f/T+.25)% .5+.5)%.5-.25)*360;return {theta,chi,solar,l,node,f,a,nd};
 }
 let N=0,playing=false,dir=1,mode='construction',shell=true,labels=true,plane=true,scaleMode='log',highlight=-1,last=0,dirty=true,explode=0;
-let yaw=-1.02,pitch=.24,zoom=1;
+let yaw=-1.02,pitch=.24,zoom=1,serviceOpen=false;
+const modes13=['construction','cosmos','assembly','plan','exploded','sky'];
+const query13=typeof URLSearchParams==='function'&&window.location?new URLSearchParams(window.location.search):{get:()=>null};
+const wallMode=modes13.includes(query13.get('wall'))?query13.get('wall'):null,wallSource=query13.get('source')==='encoder'?'encoder':'demo';
+const session13=wallMode?(query13.get('sid')||''):(window.crypto?.randomUUID?.()||('demo-'+Math.random().toString(36).slice(2)+'-'+Date.now()));
+const validModel=m=>['H0','H1','H0-R','H1-R'].includes(m);
+let channel13=null,seq13=0,receivedSeq=-1,lastWallArrival=0,encoderEpoch=null,encoderSeq=-1,encoderFault=false,wallHasData=false;
+function wallStatus(msg,warning=false){const e=$('#wallStatus');e.textContent=msg;e.classList.toggle('warn',warning)}
+function publishClock(){if(!channel13||wallMode)return;channel13.postMessage({type:'clock',sid:session13,seq:seq13++,n:N,model:model.value})}
+function meanEclipse(n,p=phases(n,model.value)){
+ let d=(p.l-p.solar)/T,k=Math.floor(2*d+.5),x=d-k/2;
+ if(Math.abs(x*360)>.5)return 'No mean syzygy';
+ let q=(1/F)/(1/L-1/Y),f=p.f/T-q*x;
+ let nd=Math.abs(mod(f+.25,.5)-.25)*360,solar=mod(k,2)===0,limit=solar?15.171:18.964;
+ return (solar?'Solar':'Lunar')+' · '+(nd<=limit?'candidate':'outside window');
+}
+function updateWallReadouts(p){if(!wallMode||!wallHasData)return;$('#wallDay').textContent=N.toFixed(3);$('#wallAnnual').textContent=deg(p.theta);$('#wallMoon').textContent=deg(p.l);$('#wallEclipse').textContent=meanEclipse(N,p)}
+function acceptDemoFrame(m){
+ if(!wallMode||wallSource!=='demo'||!m||m.type!=='clock'||m.sid!==session13||!Number.isSafeInteger(m.seq)||m.seq<=receivedSeq||!Number.isFinite(m.n)||!validModel(m.model))return false;
+ receivedSeq=m.seq;lastWallArrival=Date.now();wallHasData=true;model.value=m.model;set(m.n);wallStatus('DEMO · synchronized virtual clock');return true
+}
+function acceptEncoderFrame(m){
+ if(!wallMode||wallSource!=='encoder'||!m||m.protocol!==1||!['encoder','demo'].includes(m.source)||typeof m.epoch!=='string')return false;
+ if(encoderEpoch!==null&&encoderEpoch!==m.epoch){encoderFault=true;wallStatus('Source restarted · reload after recalibration',true);return false}
+ if(encoderFault)return false;
+ encoderEpoch=m.epoch;
+ if(m.status!=='live'||!Number.isFinite(m.turns)||m.model!=='H1-R'||!Number.isSafeInteger(m.seq)||m.seq<encoderSeq){wallStatus('SOURCE '+String(m.status||'invalid').toUpperCase()+' · holding last reading',true);return false}
+ encoderSeq=m.seq;lastWallArrival=Date.now();wallHasData=true;model.value='H1-R';set(m.turns);wallStatus(m.source==='demo'?'SYNTHETIC ENCODER TEST · not physical measurement':'ENCODER · measured input / ideal model');return true
+}
+function screenHref(){if(!window.location)return;const u=new URL(window.location.href);u.search='';u.searchParams.set('wall',$('#wallSelect').value);u.searchParams.set('sid',session13);$('#wallLink').href=u.toString()}
+function initWall(){
+ if(!window.location)return;
+ if(wallMode){
+   document.body.classList.add('wall');$('#wallDay').previousElementSibling.textContent=wallSource==='demo'?'Model day · virtual input':'Model day · observed input';
+   if(wallSource==='encoder'){
+     wallStatus('Waiting for read-only encoder bridge',true);
+     let polling=false;async function poll(){if(polling)return;polling=true;try{const r=await fetch('/api/clock',{cache:'no-store',signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error('bridge unavailable');const v=await r.json();if(!acceptEncoderFrame(v)&&!encoderFault&&v?.status==='live')wallStatus('Invalid encoder frame · holding last reading',true)}catch(e){wallStatus('Encoder bridge unavailable · holding last reading',true)}finally{polling=false}}
+     poll();setInterval(poll,300);
+   }else{
+     if(!session13||typeof BroadcastChannel!=='function'){wallStatus('Open this screen from the controller',true);return}
+     channel13=new BroadcastChannel('kala-v13-'+session13);channel13.onmessage=e=>acceptDemoFrame(e.data);channel13.postMessage({type:'request',sid:session13});
+     setInterval(()=>{if(!lastWallArrival||Date.now()-lastWallArrival>2500)wallStatus('Controller offline · holding last reading',true)},750);
+   }
+ }else{
+   screenHref();$('#wallSelect').onchange=screenHref;
+   if(typeof BroadcastChannel==='function'){channel13=new BroadcastChannel('kala-v13-'+session13);channel13.onmessage=e=>{if(e.data?.type==='request'&&e.data.sid===session13)publishClock()};setInterval(publishClock,750);publishClock()}
+ }
+}
+
 const speed=$('#speed'),day=$('#day'),slider=$('#slider'),model=$('#model');
 // Spatial register, in million yojanas, following the adopted center-out
 // convention in the book; not planetary orbital distances or gear coordinates.
@@ -82,11 +133,11 @@ $('#scale').onchange=e=>{scaleMode=e.target.value;$('#scaleNote').textContent=sc
 $('#region').onchange=e=>{highlight=+e.target.value;dirty=true};
 $('#plane').onclick=()=>{plane=!plane;$('#plane').textContent=plane?'Rings on':'Rings off';$('#plane').setAttribute('aria-pressed',String(plane));dirty=true};
 const deg=a=>mod(a/rad,360).toFixed(2)+'°';
-function set(n){if(!Number.isFinite(n))return;N=n;syncReadouts();dirty=true}
+function set(n){if(!Number.isFinite(n))return;N=n;syncReadouts();dirty=true;publishClock()}
 function syncReadouts(){
  if(document.activeElement!==day||playing)day.value=N.toFixed(2);
  let span=Math.max(Y,Math.ceil(Math.abs(N)/Y)*Y);const bound=Math.ceil(span*100)/100;slider.min=-bound;slider.max=bound;slider.value=N;
- const p=phases(N,model.value);$('#counter').textContent=N.toFixed(2);$('#annual').textContent=deg(p.theta);$('#daily').textContent=deg(p.chi);$('#lunar').textContent=deg(p.l);$('#nodal').textContent=p.nd.toFixed(2)+'°';for(const [name,T] of cycles){const v=cycleTurns(N,T);$('#cycle'+T).textContent=v===0?'0 turns':Math.abs(v)<.001?v.toExponential(3)+' turns':v.toPrecision(6)+' turns'}
+ const p=phases(N,model.value);updateWallReadouts(p);$('#counter').textContent=N.toFixed(2);$('#annual').textContent=deg(p.theta);$('#daily').textContent=deg(p.chi);$('#lunar').textContent=deg(p.l);$('#nodal').textContent=p.nd.toFixed(2)+'°';for(const [name,T] of cycles){const v=cycleTurns(N,T);$('#cycle'+T).textContent=v===0?'0 turns':Math.abs(v)<.001?v.toExponential(3)+' turns':v.toPrecision(6)+' turns'}
  const scale=span/Y;const r=document.querySelectorAll('.rangeEnds span');r[0].textContent='−'+scale.toFixed(0)+' year'+(scale>1?'s':'');r[1].textContent='+'+scale.toFixed(0)+' year'+(scale>1?'s':'');
 }
 function pause(){playing=false;$('#play').textContent='▶ Play'}
@@ -94,21 +145,22 @@ $('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Ⅱ Pau
 $('#back').onclick=()=>{pause();set(N-1)};$('#next').onclick=()=>{pause();set(N+1)};
 day.onchange=()=>{pause();set(+day.value);day.value=N.toFixed(2)};
 slider.oninput=()=>{pause();set(+slider.value)};
-model.onchange=()=>{syncReadouts();dirty=true};
+model.onchange=()=>{syncReadouts();dirty=true;publishClock()};
 $('#reverse').onclick=()=>{dir=-1;$('#reverse').setAttribute('aria-pressed','true');$('#forward').setAttribute('aria-pressed','false')};
 $('#forward').onclick=()=>{dir=1;$('#reverse').setAttribute('aria-pressed','false');$('#forward').setAttribute('aria-pressed','true')};
 function resetCamera(){yaw=-1.02;pitch=mode==='sky'?.62:mode==='plan'?1.48:(mode==='cosmos'||mode==='construction')?.25:.26;zoom=1;dirty=true}
 $('#fit').onclick=resetCamera;
 $('#shell').onclick=()=>{shell=!shell;$('#shell').textContent=shell?'Egg on':'Egg off';$('#shell').setAttribute('aria-pressed',String(shell));dirty=true};
+$('#service').onclick=()=>{serviceOpen=!serviceOpen;$('#service').textContent=serviceOpen?'Service panel open':'Service panel closed';$('#service').setAttribute('aria-pressed',String(serviceOpen));dirty=true};
 $('#labels').onclick=()=>{labels=!labels;$('#labels').textContent=labels?'Labels on':'Labels off';$('#labels').setAttribute('aria-pressed',String(labels));dirty=true};
 function setMode(m){
  mode=m;for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m))}
  const construct=m==='construction',geom=m==='cosmos'||m==='plan'||construct;
  $('#shell').disabled=m!=='assembly'&&m!=='cosmos'&&!construct;$('#shell').textContent=$('#shell').disabled?'Egg hidden':shell?'Egg on':'Egg off';$('#plane').disabled=!geom||m==='plan';$('#plane').textContent=m==='plan'?'Rings on':!geom?'Rings hidden':plane?'Rings on':'Rings off';$('#geometryPanel').style.display=geom?'':'none';$('#cosmicRegisters').style.display=m==='cosmos'?'':'none';
  if(m==='plan')$('#ringDetails').open=true;
- $('#scale').disabled=construct;$('#scale').value=construct?'log':scaleMode;
+ $('#service').style.display=construct?'':'none';$('#service').disabled=!construct;$('#scale').disabled=construct;$('#scale').value=construct?'log':scaleMode;
  $('#scaleNote').textContent=construct?'Fixed annular logarithmic register. The center is omitted physically to clear the mechanism; the Bhūmaṇḍala plan retains the full disk.':scaleMode==='linear'?'Linear registration: the seven dvīpas and oceans occupy only the innermost 10.2% of the full radius. Zoom in to inspect them. '+speedNote:'Shifted logarithmic display expands the inner rings for readability. The elevation uses a documented schematic magnification of the lower region.';
- const desc={construction:['Physical integration concept','Stationary annular register on its own support frame. The inner opening separates the chart from the moving core.','Approximate arrangement · shell and greater-time region are reservations'],cosmos:['The complete Brahmāṇḍa','Stationary Bhūmaṇḍala, lower inclined carrier, and greater temporal hierarchy.','Schematic elevation · radial display is selectable'],assembly:['The mechanical core','Magnified view of the proposed lower celestial mechanism and its enclosure.','Simplified mechanical concept · not fabrication CAD'],exploded:['Mechanical layers','Drive, planetary bays, lunar carrier and Dhruva reference separated for inspection.','Simplified mechanical concept · not fabrication CAD'],sky:['Astronomical registers','Directional model of the celestial registers.','Directional display · orbital radii illustrative'],plan:['Bhūmaṇḍala · plan','Concentric regions registered on the stationary horizontal plane.','Radial display only · drag to tilt, scroll to magnify']};
+ const desc={construction:['Visitor-driven Kāla','Turn the exterior crank to drive the whole mechanism. Removable shell sections serve maintenance, not visitor access.','Approximate exhibit concept · no fabrication or safety certification'],cosmos:['The complete Brahmāṇḍa','Stationary Bhūmaṇḍala, lower inclined carrier, and greater temporal hierarchy.','Schematic elevation · radial display is selectable'],assembly:['The mechanical core','Magnified view of the proposed lower celestial mechanism and its enclosure.','Simplified mechanical concept · not fabrication CAD'],exploded:['Mechanical layers','Drive, planetary bays, lunar carrier and Dhruva reference separated for inspection.','Simplified mechanical concept · not fabrication CAD'],sky:['Astronomical registers','Directional model of the celestial registers.','Directional display · orbital radii illustrative'],plan:['Bhūmaṇḍala · plan','Concentric regions registered on the stationary horizontal plane.','Radial display only · drag to tilt, scroll to magnify']};
  $('#sceneTitle').textContent=desc[m][0];$('#sceneSubtitle').textContent=desc[m][1];$('#sceneFoot').textContent=desc[m][2];resetCamera();syncReadouts()
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
@@ -157,6 +209,12 @@ function radialMesh(outer,inner){const b=builder(),n=outer.length,pt=(r,a,z)=>[r
 b.quad(A,B,C,D);if(inner>0){b.quad(ib,ia,id,ic);b.quad(D,C,ic,id,[0,0,1]);b.quad(B,A,ia,ib,[0,0,-1])}else{b.tri(D,C,[0,0,.5],[0,0,1],[0,0,1],[0,0,1]);b.tri(B,A,[0,0,-.5],[0,0,-1],[0,0,-1],[0,0,-1])}}return b.finish()}
 function sphereMesh(egg=false){const b=builder(),segments=egg?80:32,lats=egg?54:20;const point=(i,j)=>{let a=T*i/segments,phi=egg===true?Math.acos(.6)+(Math.PI-Math.acos(.6))*j/lats:egg==='water'?Math.acos(.60)*j/lats:Math.PI*j/lats,zz=-Math.cos(phi),r=Math.sin(phi);if(egg){r*=1-.18*zz;return[r*Math.cos(a),r*Math.sin(a),zz]}return[r*Math.cos(a),r*Math.sin(a),zz]};const normal=p=>egg?norm([p[0],p[1],p[2]+.18]):p;for(let j=0;j<lats;j++)for(let i=0;i<segments;i++){let a=point(i,j),d=point(i,j+1),cc=point(i+1,j+1),bb=point(i+1,j);if(egg===true||j>0)b.tri(a,bb,cc,normal(a),normal(bb),normal(cc));if(j<lats-1||egg==='water')b.tri(a,cc,d,normal(a),normal(cc),normal(d))}return b.finish()}
 function boxMesh(){const b=builder(),a=[-.5,-.5,-.5],d=[.5,.5,.5],x=(i,j,k)=>[i?d[0]:a[0],j?d[1]:a[1],k?d[2]:a[2]];b.quad(x(0,0,0),x(0,0,1),x(0,1,1),x(0,1,0),[-1,0,0]);b.quad(x(1,0,0),x(1,1,0),x(1,1,1),x(1,0,1),[1,0,0]);b.quad(x(0,0,0),x(1,0,0),x(1,0,1),x(0,0,1),[0,-1,0]);b.quad(x(0,1,0),x(0,1,1),x(1,1,1),x(1,1,0),[0,1,0]);b.quad(x(0,0,0),x(0,1,0),x(1,1,0),x(1,0,0),[0,0,-1]);b.quad(x(0,0,1),x(1,0,1),x(1,1,1),x(0,1,1),[0,0,1]);return b.finish()}
+function shellSector(a0,a1,lower){
+  const b=builder(),nx=16,ny=24,ph0=lower?0:Math.acos(-.04),ph1=lower?Math.acos(-.04):Math.PI;
+  const p=(i,j)=>{let a=a0+(a1-a0)*i/nx,ph=ph0+(ph1-ph0)*j/ny,z=-Math.cos(ph),r=Math.sin(ph)*(1-.18*z);return [r*Math.cos(a),r*Math.sin(a),z]};
+  const n=p=>norm([p[0],p[1],p[2]+.18]);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=p(i,j),d=p(i,j+1),c=p(i+1,j+1),e=p(i+1,j);if(j||!lower)b.tri(a,e,c,n(a),n(e),n(c));if(j<ny-1||lower)b.tri(a,c,d,n(a),n(c),n(d))}return b.finish()
+}
+const shellPieces=Array.from({length:8},(_,i)=>[shellSector(i*T/8+.002,(i+1)*T/8-.002,true),shellSector(i*T/8+.002,(i+1)*T/8-.002,false)]);
 const meshes={cyl:radialMesh(Array(48).fill(1),0),sphere:sphereMesh(),egg:sphereMesh(true),eggFull:sphereMesh('full'),water:sphereMesh('water'),box:boxMesh()},ringCache=new Map(),gearCache=new Map();
 function ringMesh(r){let k=Math.round(r*1000)/1000;if(!ringCache.has(k))ringCache.set(k,radialMesh(Array(96).fill(1),k));return ringCache.get(k)}
 function gearMesh(n){if(!gearCache.has(n)){let r=[];for(let i=0;i<n;i++)r.push(.86,1,1,.86);gearCache.set(n,radialMesh(r,.24))}return gearCache.get(n)}
@@ -194,8 +252,8 @@ function buildMachine(p,ex){
  }
  const hx=1.35,hy=-2.18,bus=[hx,-1.17],hand=[hx,hy];
  for(let a of [bus,hand]){rod(lower,[a[0],a[1],.38],[a[0],a[1],1.98],.045,C.steel);cylinder(lower,[a[0],a[1],1.48],.11,.12,C.teal);gear(lower,[a[0],a[1],1.62],.18,.10,20,T*N,C.gold)}
- belt(lower,bus,hand,.18,1.62);wheel(lower,[hx,hy,1.96],.38,T*N);box(lower,[hx,-1.84,1.53],[.22,.85,.10],C.teal);
- tag(lower,[hx,hy,1.99],'Day-rate handwheel','#e7c990',1);tag(lower,[-1.55,-.58,.94],'Transmission base','#d8b776',-1);
+ belt(lower,bus,hand,.18,1.62);if(mode!=='construction')wheel(lower,[hx,hy,1.96],.38,T*N);box(lower,[hx,-1.84,1.53],[.22,.85,.10],C.teal);
+ if(mode!=='construction')tag(lower,[hx,hy,1.99],'Day-rate handwheel','#e7c990',1);tag(lower,[-1.55,-.58,.94],'Transmission base','#d8b776',-1);
  // Side drives and the stationary inclined cradle.
  const center=[0,0,4.10+ex*1.1],tilted=mm(translate(center),rotX(tilt));
  const footAngles=[Math.PI/2,Math.PI*7/6,Math.PI*11/6];
@@ -318,9 +376,26 @@ function buildConstruction(p){
  buildMachine(p,0);
  for(let i=o0;i<opaque.length;i++)opaque[i].m=mm(root,opaque[i].m);
  for(let i=t0;i<transparent.length;i++)transparent[i].m=mm(root,transparent[i].m);
- let kept=tags.slice(k0).filter(k=>k.label.startsWith('Dhruva')||k.label==='Day-rate handwheel');
- tags.splice(k0);for(let k of kept)tags.push({...k,p:transform(root,k.p),label:k.label==='Day-rate handwheel'?'Handwheel · exterior access pending':k.label});
+ let kept=tags.slice(k0).filter(k=>k.label.startsWith('Dhruva'));
+ tags.splice(k0);for(let k of kept)tags.push({...k,p:transform(root,k.p)});
  const floor=-1.64,inner=2.23,outer=3.25;
+ const inputX=.54,inputY=-.52,inputZ=-.68,crankY=-3.94;
+ rod(W,[inputX,inputY,-.91],[inputX,inputY,inputZ],.036,C.steel);
+ box(W,[inputX,inputY,inputZ],[.26,.26,.26],C.teal);
+ rod(W,[inputX,inputY,inputZ],[inputX,crankY,inputZ],.06,C.steel);
+ rod(W,[inputX,inputY-.10,inputZ],[inputX,crankY+.15,inputZ],.082,[.19,.34,.36,.86]);
+ for(let v of [-1.22,-2.07,-2.91,-3.77]){
+   rod(W,[inputX,v,floor],[inputX,v,inputZ-.04],.052,C.teal);
+   cylinder(W,[inputX,v,floor],.095,.06,C.dark);
+   sphere(W,[inputX,v,inputZ],.095,C.teal)
+ }
+ const cr=mm(translate([inputX,crankY,inputZ]),rotX(Math.PI/2)),cw=mm(cr,rotZ(T*N));
+ cylinder(cw,[0,0,0],.37,.065,C.bronze);
+ hoop(cw,.037,.36,.037,.026,C.gold);
+ cylinder(cw,[.31,0,.095],.051,.16,C.steel);sphere(cw,[.31,0,.18],.059,C.gold);
+ tag(W,[inputX,crankY,inputZ],'Visitor crank · one day / turn','#f0cf88',-1);
+ tag(W,[inputX,-2.32,inputZ],'Enclosed 1:1 drive','#a6c9bd',1);
+
  if(plane){
   hoop(W,-.06,2.31,2.31-inner,.076,C.dark);
   hoop(W,-.06,outer,outer-3.17,.076,C.dark);
@@ -350,7 +425,12 @@ function buildConstruction(p){
  hoop(W,3.00,.40,.025,.024,[.86,.72,.40,.65]);
  tag(W,[0,0,2.45],'Upper calendar assembly · reserved','#a6c9bd',1);
  tag(W,[0,0,3.00],'Satyaloka datum','#d8b776',-1);
- if(shell)draw(meshes.eggFull,trs(W,[0,0,.15],[3.60,3.60,3.74]),[.51,.78,.73,.075],true);
+ if(shell){
+   const shellM=trs(W,[0,0,.15],[3.60,3.60,3.74]);for(let i=0;i<8;i++){if(!serviceOpen||i!==6)draw(shellPieces[i][0],shellM,[.51,.78,.73,.075],true);draw(shellPieces[i][1],shellM,[.51,.78,.73,.075],true)}
+   const seamCol=[.56,.76,.72,.30];hoop(W,.30,3.59,.017,.023,seamCol);
+   if(serviceOpen)tag(W,[.8,-2.8,-.4],'Service gore removed · no public operation','#f3bc85',1)
+ }
+
 }
 function buildSky(p){
  const W=I(),carrier=mm(rotZ(p.chi),rotX(22.5*rad));
@@ -374,8 +454,8 @@ function render(now){
  if(playing&&dt)set(N+dir*Number(speed.value)*dt);
  const targetEx=mode==='exploded'?1:0;if(Math.abs(explode-targetEx)>.002){explode+=(targetEx-explode)*Math.min(1,dt*8);dirty=true}else if(explode!==targetEx){explode=targetEx;dirty=true}
  let w=c.clientWidth,h=c.clientHeight,d=Math.min(window.devicePixelRatio||1,2);if(w&&h&&(c.width!==Math.round(w*d)||c.height!==Math.round(h*d))){c.width=o.width=Math.round(w*d);c.height=o.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}
- if(dirty&&w&&h){dirty=false;opaque=[];transparent=[];tags=[];const sky=mode==='sky',construction=mode==='construction',cosmos=mode==='cosmos',plan=mode==='plan',center=sky||plan?[0,0,0]:construction||cosmos?[0,0,.30]:[0,0,4.85+explode*1.15],aspect=w/h,dist=(sky?9.5:plan?13:construction?15.7:cosmos?15.3:19.4+explode*4.3)/zoom*Math.max(1,.88/aspect);eye=add(center,[dist*Math.cos(pitch)*Math.cos(yaw),dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch)]);viewProj=mm(perspective(37*rad,aspect,.005,160),lookAt(eye,center));gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.vp,false,new Float32Array(viewProj));gl.uniform3fv(loc.eye,new Float32Array(eye));const p=phases(N,model.value);sky?buildSky(p):construction?buildConstruction(p):cosmos?buildCosmos(p):plan?buildBhu(true):buildMachine(p,explode);gl.depthMask(true);for(let it of opaque)issue(it);gl.depthMask(false);transparent.sort((a,b)=>length(sub(eye,b.m.slice(12,15)))-length(sub(eye,a.m.slice(12,15))));for(let it of transparent)issue(it);gl.depthMask(true);drawTags(w,h)}
+ if(dirty&&w&&h){dirty=false;opaque=[];transparent=[];tags=[];const sky=mode==='sky',construction=mode==='construction',cosmos=mode==='cosmos',plan=mode==='plan',center=sky||plan?[0,0,0]:construction||cosmos?[0,0,.30]:[0,0,4.85+explode*1.15],aspect=w/h,dist=(sky?9.5:plan?13:construction?17.1:cosmos?15.3:19.4+explode*4.3)/zoom*Math.max(1,.88/aspect);eye=add(center,[dist*Math.cos(pitch)*Math.cos(yaw),dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch)]);viewProj=mm(perspective(37*rad,aspect,.005,160),lookAt(eye,center));gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.vp,false,new Float32Array(viewProj));gl.uniform3fv(loc.eye,new Float32Array(eye));const p=phases(N,model.value);sky?buildSky(p):construction?buildConstruction(p):cosmos?buildCosmos(p):plan?buildBhu(true):buildMachine(p,explode);gl.depthMask(true);for(let it of opaque)issue(it);gl.depthMask(false);transparent.sort((a,b)=>length(sub(eye,b.m.slice(12,15)))-length(sub(eye,a.m.slice(12,15))));for(let it of transparent)issue(it);gl.depthMask(true);drawTags(w,h)}
  requestAnimationFrame(render);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();last=0}});setMode('construction');new ResizeObserver(()=>dirty=true).observe(c);requestAnimationFrame(render);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!wallMode){pause();last=0}});setMode(wallMode||'construction');initWall();new ResizeObserver(()=>dirty=true).observe(c);requestAnimationFrame(render);
 </script></body></html>
