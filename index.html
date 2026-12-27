@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cosmic Clock of Kāla · v0.13</title>
+<title>Cosmic Clock of Kāla · v0.14</title>
 <style>
 :root{color-scheme:dark;--bg:#10191b;--panel:#172426;--line:#314446;--text:#ece7d9;--muted:#a0b4b1;--gold:#d8b776;--accent:#a6d0c4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:6px;background:#202e30;padding:9px 10px;cursor:pointer}button:hover,select:hover{border-color:#7faaa1}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true],button.active{background:#334541;border-color:#91b7a9;color:#ecf8f0}button.primary{background:#d8b776;color:#20251f;border:1px solid #d8b776;font-weight:700}button.primary:hover{background:#f0cf8a}button:disabled{opacity:.45;cursor:default}button.small{font-size:12px;padding:7px 10px}
@@ -14,10 +14,12 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 
 .wallPicker{border-top:1px solid var(--line);padding-top:15px}.wallPicker a{display:block;margin-top:9px;background:#334541;border:1px solid #91b7a9;color:#eaf5ef;text-align:center;padding:9px 10px;text-decoration:none;border-radius:6px;font-size:13px}.wallPicker a:hover{background:#475a54}.wallStatus{display:none;max-width:400px;text-align:right;font-size:14px;color:var(--accent);font-variant-numeric:tabular-nums}.wallStatus.warn{color:#f6bb82}.wallReadouts{display:none;position:absolute;bottom:20px;left:22px;right:22px;gap:9px;grid-template-columns:repeat(4,minmax(0,1fr));pointer-events:none}.wallReadouts div{background:#142123ed;border:1px solid #45605c;border-radius:8px;padding:12px 15px;min-width:0}.wallReadouts span{color:var(--muted);font-size:12px;display:block}.wallReadouts strong{font-size:clamp(16px,2vw,30px);font-weight:500;font-variant-numeric:tabular-nums;display:block;color:#f0d59d;overflow-wrap:anywhere}.wall .side,.wall .modes,.wall .viewTools,.wall .stageBottom{display:none}.wall .layout{display:block;height:calc(100dvh - 84px)}.wall .stage{height:100%;min-height:0}.wall .wallStatus{display:block}.wall .wallReadouts{display:grid}.wall #view{cursor:default;pointer-events:none}.wall .stageInfo{max-width:350px}.wall .stageInfo p{font-size:14px}.wall .stageInfo strong{font-size:28px}
 @media(max-width:600px){.wall .wallReadouts{grid-template-columns:1fr 1fr;bottom:10px;left:10px;right:10px}.wall .wallReadouts div{padding:8px}.wall .wallStatus{font-size:11px;text-align:left}.wall .stageInfo strong{font-size:18px}.wall .stageInfo p{display:none}}
+
+#clockControl{order:-3}.virtualCrankRow{display:flex;align-items:center;gap:17px;margin-top:10px}.virtualCrank{position:relative;flex:none;width:112px;height:112px;border-radius:50%;border:1px solid #bfa36c;background:radial-gradient(circle,#8c703f 0 7%,#263a38 8% 31%,#8b744a 32% 33%,#314442 34% 62%,#ad9057 63% 66%,#263637 67%);touch-action:none;cursor:grab;user-select:none;box-shadow:inset 0 0 14px #111c}.virtualCrank:active{cursor:grabbing}.virtualCrank:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.virtualCrank[aria-disabled=true]{opacity:.38;cursor:not-allowed}.crankArm{position:absolute;inset:0;border-radius:50%;pointer-events:none}.crankHandle{position:absolute;top:calc(50% - 10px);right:9px;width:20px;height:20px;background:linear-gradient(145deg,#f3d79b,#ae8749);border:1px solid #e2c282;border-radius:50%;box-shadow:0 2px 6px #1118}.virtualCrankRow p{margin:0;font-size:12px;line-height:1.55;color:var(--muted)}.virtualCrankRow strong{color:var(--gold);display:block;margin-bottom:5px;font-size:15px}.holdNote{color:#ecc291;font-size:12px;margin:0;line-height:1.45}.clockUnit{font-size:11px;color:var(--muted);margin-top:3px}
 </style>
 </head>
 <body>
-<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.13 · visitor-driven exhibit</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
+<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.14 · visitor experience preview</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
 <main class="layout">
 <section class="stage" aria-label="Interactive three-dimensional clock">
 <canvas id="view" aria-label="3D Cosmic Clock, drag to rotate and scroll to zoom"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
@@ -33,7 +35,9 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 <div class="control"><label for="region">Highlight a region</label><select id="region"><option value="-1">All regions</option></select></div>
 <details id="ringDetails" class="ringDetails"><summary>Ring ledger</summary><div id="ringLedger"></div><p class="note" style="margin-top:8px">Mānasottara is registered at the midpoint of Puṣkara. The outer region is not subdivided here; the book does not assign a Lokāloka boundary in this ledger.</p></details>
 </div>
-<div><div class="smallcaps">Kāla · accumulated input</div><div class="counter" id="counter">0.00</div><div class="unit">model days / handwheel turns</div>
+<div id="clockControl"><div class="smallcaps">Kāla · accumulated input</div><div class="counter" id="counter">0.00</div><div class="unit">model days / handwheel turns</div>
+<div class="virtualCrankRow"><div id="virtualCrank" class="virtualCrank" tabindex="0" role="group" aria-label="Virtual handwheel" aria-describedby="turnHint" aria-disabled="false"><div id="crankArm" class="crankArm"><div class="crankHandle"></div></div></div><p id="turnHint"><strong>Turn Kāla</strong>Drag around the wheel, or use the arrow keys. One revolution equals one model day.</p></div>
+<p class="holdNote" style="margin-top:10px">Virtual demonstration. The physical exhibit is not yet commissioned for visitors.</p>
 <div class="row" style="margin-top:15px"><button id="back" aria-label="Turn backward one day">−1 turn</button><button id="play" class="primary">▶ Play</button><button id="next" aria-label="Turn forward one day">+1 turn</button></div>
 <div class="control"><label for="speed">Playback speed</label><select id="speed"><option value="0.05">Very slow · one turn / 20 s</option><option value="0.25" selected>Handwheel · one turn / 4 s</option><option value="1">One day / s</option><option value="5">Five days / s</option><option value="30">One month / s</option><option value="365.25636">One year / s</option></select></div>
 <div class="control"><label>Direction</label><div class="row"><button id="reverse" aria-pressed="false">Reverse</button><button id="forward" aria-pressed="true">Forward</button></div></div>
@@ -41,7 +45,7 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 <div class="wallPicker" id="wallPicker"><div class="smallcaps">Museum wall screens · demo</div><div class="control"><label for="wallSelect">Display view</label><select id="wallSelect"><option value="construction">Visitor-driven assembly</option><option value="cosmos">Complete Brahmāṇḍa</option><option value="assembly">Mechanism close-up</option><option value="exploded">Exploded mechanism</option><option value="plan">Bhūmaṇḍala plan</option><option value="sky">Astronomical &amp; eclipse</option></select></div><a id="wallLink" target="_blank" rel="noopener" href="#">Open synchronized wall screen <span aria-hidden="true">↗</span></a><p class="note" style="margin-top:8px">Open multiple views in this browser profile. They follow this controller without independent time inputs. The physical encoder bridge is a separate installation task.</p></div><div class="divider"><div class="smallcaps">Time &amp; model</div><div class="control"><label for="day">Go to model day</label><input id="day" type="number" step="0.01" value="0"></div><div class="control"><label for="slider">Scrub time</label><input id="slider" type="range" min="-365.25636" max="365.25636" step="0.01" value="0"><div class="rangeEnds"><span>−1 year</span><span>+1 year</span></div></div><div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div><p class="note" style="margin-top:8px">H1-R is the nominal CAD configuration. Other variants are virtual phase comparisons.</p></div>
 <div class="divider"><div class="smallcaps" style="margin-bottom:10px">Phase registers</div><div class="readouts"><div class="readout"><span>Annual angle</span><strong id="annual">0.00°</strong></div><div class="readout"><span>Daily reference</span><strong id="daily">0.00°</strong></div><div class="readout"><span>Lunar phase</span><strong id="lunar">180.00°</strong></div><div class="readout"><span>Nodal distance</span><strong id="nodal">0.00°</strong></div></div></div>
 <div id="cosmicRegisters" class="divider"><div class="smallcaps" style="margin-bottom:9px">Greater time registers</div><div id="cosmicReadout" class="cosmicReadout"></div><p class="note" style="margin-top:8px">Unwrapped revolutions from the illustrative epoch. Every register uses the same accumulated input. The upper lokas themselves have no assigned rotation rates.</p></div>
-<p class="note"><strong>One input, one day per turn.</strong> Phase calculations are unchanged from v0.9. Construction is a simplified visualization of the independent annular frame and enclosure reservation, not fabrication CAD. Exact engineering calculations remain private. A shared metric scale for the entire instrument is not claimed. </p>
+<p class="note"><strong>One input, one day per turn.</strong> Phase calculations are unchanged from v0.9. Construction illustrates the annular frame, captive trim-pocket reservations and disconnect housing, not validated fabrication CAD. Opening the service panel holds the virtual clock; physical isolation is still under engineering review. Exact engineering calculations remain private. A shared metric scale for the entire instrument is not claimed. </p>
 <a class="link" href="https://github.com/dharmavira/cosmic-clock-simulator">Public simulator repository</a>
 </aside></main>
 <script>
@@ -133,15 +137,32 @@ $('#scale').onchange=e=>{scaleMode=e.target.value;$('#scaleNote').textContent=sc
 $('#region').onchange=e=>{highlight=+e.target.value;dirty=true};
 $('#plane').onclick=()=>{plane=!plane;$('#plane').textContent=plane?'Rings on':'Rings off';$('#plane').setAttribute('aria-pressed',String(plane));dirty=true};
 const deg=a=>mod(a/rad,360).toFixed(2)+'°';
-function set(n){if(!Number.isFinite(n))return;N=n;syncReadouts();dirty=true;publishClock()}
+function set(n){if(!Number.isFinite(n)||(!wallMode&&serviceOpen))return false;N=n;syncReadouts();dirty=true;publishClock();return true}
+// Pure unwrapping works for signed passage across the angular seam.
+const crankDelta=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from))/T;
+let crankPointer=null,crankLast=null;
+const crankControl=$('#virtualCrank');
+function crankAngle(e){const r=crankControl.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return Math.hypot(x,y)<r.width*.13?null:Math.atan2(y,x)}
+function finishCrank(e){if(e.pointerId===crankPointer){crankPointer=null;crankLast=null}}
+crankControl.onpointerdown=e=>{if(wallMode||serviceOpen||crankPointer!==null||e.button!==0)return;const a=crankAngle(e);if(a===null)return;pause();crankPointer=e.pointerId;crankLast=a;crankControl.setPointerCapture(e.pointerId);e.preventDefault()};
+crankControl.onpointermove=e=>{if(e.pointerId!==crankPointer||serviceOpen)return;let a=crankAngle(e);if(a===null){crankLast=null;return}if(crankLast!==null)set(N+crankDelta(crankLast,a));crankLast=a};
+crankControl.onpointerup=finishCrank;crankControl.onpointercancel=finishCrank;crankControl.onlostpointercapture=finishCrank;
+crankControl.onkeydown=e=>{if(wallMode||serviceOpen)return;const d=['ArrowRight','ArrowUp'].includes(e.key)?1:['ArrowLeft','ArrowDown'].includes(e.key)?-1:0;if(d){e.preventDefault();pause();set(N+d/4)}};
+function serviceInterlock(){
+ if(wallMode)return;
+ if(serviceOpen){pause();crankPointer=null;crankLast=null}
+ for(const id of ['#back','#next','#play','#speed','#reverse','#forward','#day','#slider','#model'])$(id).disabled=serviceOpen;
+ crankControl.setAttribute('aria-disabled',String(serviceOpen));
+ $('#turnHint').textContent=serviceOpen?'Virtual service hold — close the service panel to resume motion.':'Drag around the wheel, or use arrow keys. One revolution equals one model day.';
+}
 function syncReadouts(){
- if(document.activeElement!==day||playing)day.value=N.toFixed(2);
+ if(document.activeElement!==day||playing)day.value=N.toFixed(2);$('#crankArm').style.transform='rotate('+(N%1*360)+'deg)';
  let span=Math.max(Y,Math.ceil(Math.abs(N)/Y)*Y);const bound=Math.ceil(span*100)/100;slider.min=-bound;slider.max=bound;slider.value=N;
  const p=phases(N,model.value);updateWallReadouts(p);$('#counter').textContent=N.toFixed(2);$('#annual').textContent=deg(p.theta);$('#daily').textContent=deg(p.chi);$('#lunar').textContent=deg(p.l);$('#nodal').textContent=p.nd.toFixed(2)+'°';for(const [name,T] of cycles){const v=cycleTurns(N,T);$('#cycle'+T).textContent=v===0?'0 turns':Math.abs(v)<.001?v.toExponential(3)+' turns':v.toPrecision(6)+' turns'}
  const scale=span/Y;const r=document.querySelectorAll('.rangeEnds span');r[0].textContent='−'+scale.toFixed(0)+' year'+(scale>1?'s':'');r[1].textContent='+'+scale.toFixed(0)+' year'+(scale>1?'s':'');
 }
 function pause(){playing=false;$('#play').textContent='▶ Play'}
-$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Ⅱ Pause':'▶ Play';last=0};
+$('#play').onclick=()=>{if(serviceOpen||wallMode)return;playing=!playing;$('#play').textContent=playing?'Ⅱ Pause':'▶ Play';last=0};
 $('#back').onclick=()=>{pause();set(N-1)};$('#next').onclick=()=>{pause();set(N+1)};
 day.onchange=()=>{pause();set(+day.value);day.value=N.toFixed(2)};
 slider.oninput=()=>{pause();set(+slider.value)};
@@ -151,16 +172,16 @@ $('#forward').onclick=()=>{dir=1;$('#reverse').setAttribute('aria-pressed','fals
 function resetCamera(){yaw=-1.02;pitch=mode==='sky'?.62:mode==='plan'?1.48:(mode==='cosmos'||mode==='construction')?.25:.26;zoom=1;dirty=true}
 $('#fit').onclick=resetCamera;
 $('#shell').onclick=()=>{shell=!shell;$('#shell').textContent=shell?'Egg on':'Egg off';$('#shell').setAttribute('aria-pressed',String(shell));dirty=true};
-$('#service').onclick=()=>{serviceOpen=!serviceOpen;$('#service').textContent=serviceOpen?'Service panel open':'Service panel closed';$('#service').setAttribute('aria-pressed',String(serviceOpen));dirty=true};
+$('#service').onclick=()=>{if(wallMode)return;serviceOpen=!serviceOpen;$('#service').textContent=serviceOpen?'Service panel open':'Service panel closed';$('#service').setAttribute('aria-pressed',String(serviceOpen));$('#service').style.display=mode==='construction'||serviceOpen?'':'none';serviceInterlock();dirty=true};
 $('#labels').onclick=()=>{labels=!labels;$('#labels').textContent=labels?'Labels on':'Labels off';$('#labels').setAttribute('aria-pressed',String(labels));dirty=true};
 function setMode(m){
  mode=m;for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m))}
  const construct=m==='construction',geom=m==='cosmos'||m==='plan'||construct;
  $('#shell').disabled=m!=='assembly'&&m!=='cosmos'&&!construct;$('#shell').textContent=$('#shell').disabled?'Egg hidden':shell?'Egg on':'Egg off';$('#plane').disabled=!geom||m==='plan';$('#plane').textContent=m==='plan'?'Rings on':!geom?'Rings hidden':plane?'Rings on':'Rings off';$('#geometryPanel').style.display=geom?'':'none';$('#cosmicRegisters').style.display=m==='cosmos'?'':'none';
  if(m==='plan')$('#ringDetails').open=true;
- $('#service').style.display=construct?'':'none';$('#service').disabled=!construct;$('#scale').disabled=construct;$('#scale').value=construct?'log':scaleMode;
+ $('#service').style.display=construct||serviceOpen?'':'none';$('#service').disabled=!construct&&!serviceOpen;$('#scale').disabled=construct;$('#scale').value=construct?'log':scaleMode;
  $('#scaleNote').textContent=construct?'Fixed annular logarithmic register. The center is omitted physically to clear the mechanism; the Bhūmaṇḍala plan retains the full disk.':scaleMode==='linear'?'Linear registration: the seven dvīpas and oceans occupy only the innermost 10.2% of the full radius. Zoom in to inspect them. '+speedNote:'Shifted logarithmic display expands the inner rings for readability. The elevation uses a documented schematic magnification of the lower region.';
- const desc={construction:['Visitor-driven Kāla','Turn the exterior crank to drive the whole mechanism. Removable shell sections serve maintenance, not visitor access.','Approximate exhibit concept · no fabrication or safety certification'],cosmos:['The complete Brahmāṇḍa','Stationary Bhūmaṇḍala, lower inclined carrier, and greater temporal hierarchy.','Schematic elevation · radial display is selectable'],assembly:['The mechanical core','Magnified view of the proposed lower celestial mechanism and its enclosure.','Simplified mechanical concept · not fabrication CAD'],exploded:['Mechanical layers','Drive, planetary bays, lunar carrier and Dhruva reference separated for inspection.','Simplified mechanical concept · not fabrication CAD'],sky:['Astronomical registers','Directional model of the celestial registers.','Directional display · orbital radii illustrative'],plan:['Bhūmaṇḍala · plan','Concentric regions registered on the stationary horizontal plane.','Radial display only · drag to tilt, scroll to magnify']};
+ const desc={construction:['Visitor-driven Kāla','Turn the virtual crank to advance every register. A removable shell and disconnect are proposed for the physical instrument.','Virtual exhibit preview · physical commissioning required'],cosmos:['The complete Brahmāṇḍa','Stationary Bhūmaṇḍala, lower inclined carrier, and greater temporal hierarchy.','Schematic elevation · radial display is selectable'],assembly:['The mechanical core','Magnified view of the proposed lower celestial mechanism and its enclosure.','Simplified mechanical concept · not fabrication CAD'],exploded:['Mechanical layers','Drive, planetary bays, lunar carrier and Dhruva reference separated for inspection.','Simplified mechanical concept · not fabrication CAD'],sky:['Astronomical registers','Directional model of the celestial registers.','Directional display · orbital radii illustrative'],plan:['Bhūmaṇḍala · plan','Concentric regions registered on the stationary horizontal plane.','Radial display only · drag to tilt, scroll to magnify']};
  $('#sceneTitle').textContent=desc[m][0];$('#sceneSubtitle').textContent=desc[m][1];$('#sceneFoot').textContent=desc[m][2];resetCamera();syncReadouts()
 }
 for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
@@ -264,6 +285,9 @@ function buildMachine(p,ex){
  tag(tilted,polar(2.24,Math.PI,.62),'Fixed inclined cradle','#a6c9bd',-1);
  const cassette=mm(tilted,rotZ(p.theta));
  hoop(cassette,-1.31,1.98,.17,.12,C.bronze);hoop(cassette,1.29+ex*1.95,1.98,.14,.12,C.bronze);
+ // Schematic paired trim-pocket banks; empty until physical balancing.
+ for(let a=T/18;a<T;a+=T/6)for(let z of [-1.19,1.40+ex*1.95]){let pocket=mm(cassette,rotZ(a));box(pocket,[1.77,0,z],[.11,.30,.11],C.dark);box(pocket,[1.77,0,z+.063],[.11,.30,.025],C.gold)}
+ if(mode==='assembly'||mode==='exploded')tag(cassette,polar(1.77,.35,1.40+ex*1.95),'Trim pockets · to be calibrated','#d8b776',1);
  for(let a=0;a<T-.1;a+=T/6){rod(cassette,polar(1.91,a,-1.32),polar(1.91,a,1.29+ex*1.95),.032,C.steel);rod(cassette,polar(.12,a,-1.31),polar(1.93,a,-1.31),.05,C.bronze)}
  rod(tilted,[0,0,-1.55],[0,0,1.54+ex*1.95],.075,C.steel);cylinder(tilted,[0,0,-1.48],.22,.14,C.bronze);
  // Two lower routing decks, simplified positive-drive columns.
@@ -394,7 +418,7 @@ function buildConstruction(p){
  hoop(cw,.037,.36,.037,.026,C.gold);
  cylinder(cw,[.31,0,.095],.051,.16,C.steel);sphere(cw,[.31,0,.18],.059,C.gold);
  tag(W,[inputX,crankY,inputZ],'Visitor crank · one day / turn','#f0cf88',-1);
- tag(W,[inputX,-2.32,inputZ],'Enclosed 1:1 drive','#a6c9bd',1);
+ rod(W,[inputX,-2.52,inputZ],[inputX,-2.20,inputZ],.14,[.22,.39,.39,.86]);tag(W,[inputX,-2.32,inputZ],'Disconnect housing · candidate','#a6c9bd',1);
 
  if(plane){
   hoop(W,-.06,2.31,2.31-inner,.076,C.dark);
