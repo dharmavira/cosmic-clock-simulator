@@ -1,9 +1,14 @@
 # Cosmic Clock of Kāla — Browser Simulator
 
-**v0.9 kinematic preview**
+**v0.10 visual assembly preview**
 
 [Launch the interactive simulator](https://dharmavira.github.io/cosmic-clock-simulator/)
 
-Advance or reverse model days, select a model, drag to rotate the view, and scroll to zoom. One model day corresponds to one revolution of the instrument's handwheel. This is an illustrative kinematic preview, not fabrication CAD or a bench-validated engineering model.
+- Assembled: a translucent egg-shaped enclosure around the simplified mechanical layout.
+- Exploded: separate the base, planetary cassettes, lunar carrier, and Dhruva reference.
+- Astronomical: the original directional visualization and four mathematical variants.
+- Playback defaults to one handwheel turn (one model day) every four seconds. Reverse, step, adjust speed, orbit, zoom, and toggle the egg and labels.
 
-This public repository contains only the standalone browser viewer and this guide. Research, engineering documentation, CAD and validation materials are maintained separately.
+Requires a WebGL-capable browser; no downloads or external libraries. H1-R is the nominal hardware layout; the other variants are virtual phase comparisons. The symbolic phase formulas are unchanged from v0.9. Approximate geometry and representative static gear banks are a visualization, not a fabrication model or bench validation. The final mechanical eclipse hardware and guard design are not shown as complete.
+
+Only this standalone public viewer and guide are included. Detailed CAD, research, engineering documentation and validation remain private.

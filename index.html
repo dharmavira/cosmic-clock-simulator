@@ -1,13 +1,233 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cosmic Clock of Kāla</title><style>body{margin:0;background:#101b24;color:#eee;font:16px system-ui}header,section{padding:16px}canvas{width:100%;height:65vh;display:block;touch-action:none}button,input,select{font:inherit;margin:5px}input[type=range]{width:min(90%,600px)}small{color:#b7c4cb}</style><header><h1>Cosmic Clock of Kāla</h1><small>v0.9 kinematic preview • illustrative epoch • drag to rotate, scroll to zoom</small></header><canvas id="view"></canvas><section><button id="back">−1 day</button><button id="play">Play</button><button id="next">+1 day</button><label>Model day <input id="day" type="number" value="0" step="0.1"></label><label>Model <select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option>H1-R</option></select></label><br><input id="slider" type="range" min="-365" max="365" step=".1" value="0"><p id="info"></p><small>Scaled directional display, not fabrication CAD. Planetary rings are illustrative. No independent astronomical clocks.</small></section><script>
-const c=document.querySelector('#view'),g=c.getContext('2d'),day=document.querySelector('#day'),slider=document.querySelector('#slider'),model=document.querySelector('#model'),info=document.querySelector('#info');let yaw=.4,pitch=.65,zoom=1,playing=false,N=0,last=0;const T=2*Math.PI,Y=365.25636,L=27.32166,F=27.21222,rad=Math.PI/180;
-const planets=[['Mercury',0,2,0,1,17937000,.389108,'#aaa'],['Venus',1,1,1,1,7022388,.723478,'#e6cb92'],['Mars',2,3,2,-1,2296832,1.507839,'#d77a55'],['Jupiter',4,4,1,-1,364220,5.214250,'#d9b28a'],['Saturn',5,5,1,-1,146568,9.530393,'#d8c47c']];
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosmic Clock of Kāla · v0.10</title>
+<style>
+:root{color-scheme:dark;--bg:#10191b;--panel:#172426;--line:#314446;--text:#ece7d9;--muted:#a0b4b1;--gold:#d8b776;--accent:#a6d0c4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:6px;background:#202e30;padding:9px 10px;cursor:pointer}button:hover,select:hover{border-color:#7faaa1}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true],button.active{background:#334541;border-color:#91b7a9;color:#ecf8f0}button.primary{background:#d8b776;color:#20251f;border:1px solid #d8b776;font-weight:700}button.primary:hover{background:#f0cf8a}button:disabled{opacity:.45;cursor:default}button.small{font-size:12px;padding:7px 10px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;gap:16px;border-bottom:1px solid var(--line);background:#121d1f}h1{font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;font-size:clamp(23px,3vw,34px);margin:0;color:#f2e7cd}.version{font-size:11px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin-top:3px}.modes{display:flex;gap:5px;padding:4px;border:1px solid var(--line);border-radius:9px;background:#0e191a}.modes button{border:0;background:transparent;padding:9px 14px;color:var(--muted);font-size:13px;white-space:nowrap}.modes button.active{background:#334541;color:#eee9db}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:calc(100dvh - 84px)}.stage{position:relative;overflow:hidden;min-height:560px;background:radial-gradient(ellipse at 50% 45%,#253c3c 0%,#152526 45%,#101b1e 80%,#0f181a 100%)}#view,#overlay{position:absolute;inset:0;width:100%;height:100%;display:block}#view{touch-action:none;cursor:grab}#view:active{cursor:grabbing}#overlay{pointer-events:none}.stageInfo{position:absolute;left:20px;top:20px;max-width:240px;pointer-events:none}.stageInfo strong{font-family:Georgia,serif;font-weight:400;color:var(--gold);font-size:22px}.stageInfo p{font-size:12px;color:var(--muted);margin:5px 0;line-height:1.5}.viewTools{position:absolute;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.viewTools button{background:#132224e8}.stageBottom{position:absolute;bottom:15px;left:17px;right:17px;display:flex;justify-content:space-between;gap:12px;color:#9eb4b0;font-size:11px;pointer-events:none}.side{padding:22px 18px 18px;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:19px;overflow:auto}.smallcaps{color:var(--muted);font-size:11px;font-weight:650;letter-spacing:.115em;text-transform:uppercase}.counter{font-size:37px;font-weight:450;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.2;overflow-wrap:anywhere}.unit{color:var(--muted);font-size:12px;margin-top:3px}.row{display:flex;gap:7px;align-items:center}.row>*{flex:1;min-width:0}.row label{flex:none}.control{display:grid;gap:6px;margin-top:10px}label{font-size:12px;color:var(--muted)}input[type=number],select{width:100%;min-width:0}input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;margin:0}.rangeEnds{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}.divider{border-top:1px solid var(--line);padding-top:16px}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.readout{background:#121e20;border-radius:6px;border:1px solid #2b3d3f;padding:9px}.readout span{display:block;color:var(--muted);font-size:11px}.readout strong{display:block;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;padding-top:4px}.note{font-size:12px;line-height:1.5;color:var(--muted);margin:0}.note strong{color:#e6dec8;font-weight:600}.link{color:var(--accent);font-size:12px;text-decoration:none}.status{font-size:12px;color:var(--accent);min-height:1em}.error{position:absolute;inset:30% 10%;display:none;text-align:center;background:#132224;padding:25px;border-radius:12px;border:1px solid var(--line)}
+@media(max-width:800px){header{padding:13px 14px;align-items:flex-start;flex-direction:column;gap:10px}.layout{grid-template-columns:1fr}.stage{min-height:min(65vh,600px)}.side{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:15px}.viewTools{top:10px;right:8px}.stageInfo{left:12px;top:12px;max-width:155px}.stageInfo strong{font-size:17px}.stageInfo p{font-size:10px}.stageBottom{font-size:10px;left:10px;right:10px}.modes{width:100%}.modes button{flex:1;padding:8px 5px}}
+@media(max-width:500px){.side{display:flex;padding:16px}.stage{min-height:480px}.stageInfo p{display:none}.viewTools button{padding:6px 7px;font-size:10px}.counter{font-size:30px}}
+</style>
+</head>
+<body>
+<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.10 · mechanical visualization</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="assembly" class="active" aria-pressed="true">Assembled</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav></header>
+<main class="layout">
+<section class="stage" aria-label="Interactive three-dimensional clock">
+<canvas id="view" aria-label="3D Cosmic Clock, drag to rotate and scroll to zoom"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
+<div class="stageInfo"><strong id="sceneTitle">The cosmic egg</strong><p id="sceneSubtitle">Translucent enclosure surrounding the proposed mechanical instrument.</p></div>
+<div class="viewTools"><button id="shell" class="small" aria-pressed="true" title="Toggle translucent egg enclosure">Egg on</button><button id="labels" class="small" aria-pressed="true">Labels on</button><button id="fit" class="small">Reset view</button></div>
+<div class="stageBottom"><span>Drag to rotate · scroll or pinch to zoom</span><span id="sceneFoot">Simplified mechanical concept · not fabrication CAD</span></div>
+<div class="error" id="error"><h2>3D rendering unavailable</h2><p>This interactive preview requires WebGL. Try opening it in a current browser with graphics acceleration enabled.</p></div>
+</section>
+<aside class="side">
+<div><div class="smallcaps">Kāla · accumulated input</div><div class="counter" id="counter">0.00</div><div class="unit">model days / handwheel turns</div>
+<div class="row" style="margin-top:15px"><button id="back" aria-label="Turn backward one day">−1 turn</button><button id="play" class="primary">▶ Play</button><button id="next" aria-label="Turn forward one day">+1 turn</button></div>
+<div class="control"><label for="speed">Playback speed</label><select id="speed"><option value="0.05">Very slow · one turn / 20 s</option><option value="0.25" selected>Handwheel · one turn / 4 s</option><option value="1">One day / s</option><option value="5">Five days / s</option><option value="30">One month / s</option><option value="365.25636">One year / s</option></select></div>
+<div class="control"><label>Direction</label><div class="row"><button id="reverse" aria-pressed="false">Reverse</button><button id="forward" aria-pressed="true">Forward</button></div></div>
+</div>
+<div class="divider"><div class="smallcaps">Time &amp; model</div><div class="control"><label for="day">Go to model day</label><input id="day" type="number" step="0.01" value="0"></div><div class="control"><label for="slider">Scrub time</label><input id="slider" type="range" min="-365.25636" max="365.25636" step="0.01" value="0"><div class="rangeEnds"><span>−1 year</span><span>+1 year</span></div></div><div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div><p class="note" style="margin-top:8px">H1-R is the nominal CAD configuration. Other variants are virtual phase comparisons.</p></div>
+<div class="divider"><div class="smallcaps" style="margin-bottom:10px">Phase registers</div><div class="readouts"><div class="readout"><span>Annual angle</span><strong id="annual">0.00°</strong></div><div class="readout"><span>Daily reference</span><strong id="daily">0.00°</strong></div><div class="readout"><span>Lunar phase</span><strong id="lunar">180.00°</strong></div><div class="readout"><span>Nodal distance</span><strong id="nodal">0.00°</strong></div></div></div>
+<p class="note"><strong>One input, one day per turn.</strong> All phase calculations are retained from v0.9. The egg and mechanical solids are a concept visualization of the nominal layout; tooth geometry, exact dimensions, guards, and uncompleted eclipse hardware are not represented as validated designs.</p>
+<a class="link" href="https://github.com/dharmavira/cosmic-clock-simulator">Public simulator repository</a>
+</aside></main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),c=$('#view'),o=$('#overlay'),ctx=o.getContext('2d');
+const T=2*Math.PI,Y=365.25636,L=27.32166,F=27.21222,rad=Math.PI/180;
+const planets=[['Mercury',0,2,0,1,17937000,.389108,'#b6bfc0'],['Venus',1,1,1,1,7022388,.723478,'#e6cb92'],['Mars',2,3,2,-1,2296832,1.507839,'#d77a55'],['Jupiter',4,4,1,-1,364220,5.214250,'#d9b28a'],['Saturn',5,5,1,-1,146568,9.530393,'#d8c47c']];
 const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)],rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]],unit=a=>[Math.cos(a),Math.sin(a),0],mul=(p,r)=>p.map(x=>x*r);
-function set(n){if(!Number.isFinite(n))return;N=n;day.value=n.toFixed(2);slider.value=n}day.onchange=()=>set(+day.value);slider.oninput=()=>set(+slider.value);back.onclick=()=>set(N-1);next.onclick=()=>set(N+1);play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause':'Play'};
-let drag=null;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]}};c.onpointerup=c.onpointercancel=()=>drag=null;c.onwheel=e=>{e.preventDefault();zoom=Math.max(.4,Math.min(3,zoom*Math.exp(-e.deltaY*.001)))};
-function draw(now){if(playing&&last)set(N+Math.min(.1,(now-last)/1000)*5);last=now;let w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio||1;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);let s=Math.min(w,h)*.43/230*zoom,t=N/Y,theta=T*t,chi=-T*(Y+1)*t,solar=theta+Math.PI,l=T*(N/L+.5),node=T*N*(1/L-1/F),f=l-node,carrier=p=>rz(rx(p,22.5*rad),chi);
-function proj(p){p=rx(rz(p,yaw),pitch);return[w/2+s*p[0],h/2-s*p[1]]}
-function line(points,col,width=1){g.beginPath();points.forEach((p,i)=>{let a=proj(p);i?g.lineTo(...a):g.moveTo(...a)});g.strokeStyle=col;g.lineWidth=width;g.stroke()}
-function ring(r,transform,col){line(Array.from({length:181},(_,i)=>transform(mul(unit(i*T/180),r))),col)}
-function dot(p,col,label,r=5){let a=proj(p);g.fillStyle=col;g.beginPath();g.arc(...a,r,0,T);g.fill();g.font='12px system-ui';g.fillText(label,a[0]+8,a[1]-7)}
-ring(225,p=>p,'#536975');line([[0,0,-210],[0,0,210]],'#9ab0bb',2);dot([0,0,210],'#fff','Dhruva');ring(215,carrier,'#c5a76b');ring(70,p=>carrier(rz(rx(p,5.15*rad),node)),'#87aab9');dot(carrier(mul(unit(solar),205)),'#ffc04e','Sun',8);let moon=rz(rx(unit(f),5.15*rad),node);dot(carrier(mul(moon,70)),'#e2edf2','Moon');dot(carrier(mul(unit(node),100)),'#b794d9','Rāhu');dot(carrier(mul(unit(node+Math.PI),100)),'#b794d9','Ketu');planets.forEach((p,i)=>{let [name,n,k,b,sign,count,rr,col]=p,r=model.value.endsWith('-R')?rr:2**(n-1.5),nu=model.value.startsWith('H1')?count/4320000:1+sign/(b+6/(5*2**k)),delta=T*(nu-1)*t,a=theta+Math.atan2(r*Math.sin(delta),-1+r*Math.cos(delta)),R=110+i*20;ring(R,carrier,'#42535c');dot(carrier(mul(unit(a),R)),col,name)});dot([0,0,0],'#d4b47a','Meru');let nd=Math.abs(((f/T+.25)% .5+.5)%.5-.25)*360;info.textContent='Model day '+N.toFixed(2)+' | Nodal distance '+nd.toFixed(2)+'°';requestAnimationFrame(draw)}requestAnimationFrame(draw);
-</script></html>
+// Frozen v0.9 equations. Physical rendering separates the axial register bays;
+// astronomical mode uses the original global carrier transform and radii.
+function phases(N,model){
+ const t=N/Y,theta=T*t,chi=-T*(Y+1)*t,solar=theta+Math.PI,l=T*(N/L+.5),node=T*N*(1/L-1/F),f=l-node;
+ const a=planets.map(p=>{let [name,n,k,b,sign,count,rr]=p,r=model.endsWith('-R')?rr:2**(n-1.5),nu=model.startsWith('H1')?count/4320000:1+sign/(b+6/(5*2**k)),delta=T*(nu-1)*t;return theta+Math.atan2(r*Math.sin(delta),-1+r*Math.cos(delta))});
+ let nd=Math.abs(((f/T+.25)% .5+.5)%.5-.25)*360;return {theta,chi,solar,l,node,f,a,nd};
+}
+let N=0,playing=false,dir=1,mode='assembly',shell=true,labels=true,last=0,dirty=true,explode=0;
+let yaw=-1.02,pitch=.26,zoom=1;
+const speed=$('#speed'),day=$('#day'),slider=$('#slider'),model=$('#model');
+const mod=(x,n)=>((x%n)+n)%n;
+const deg=a=>mod(a/rad,360).toFixed(2)+'°';
+function set(n){if(!Number.isFinite(n))return;N=n;syncReadouts();dirty=true}
+function syncReadouts(){
+ if(document.activeElement!==day||playing)day.value=N.toFixed(2);
+ let span=Math.max(Y,Math.ceil(Math.abs(N)/Y)*Y);slider.min=-span;slider.max=span;slider.value=N;
+ const p=phases(N,model.value);$('#counter').textContent=N.toFixed(2);$('#annual').textContent=deg(p.theta);$('#daily').textContent=deg(p.chi);$('#lunar').textContent=deg(p.l);$('#nodal').textContent=p.nd.toFixed(2)+'°';
+ const scale=span/Y;const r=document.querySelectorAll('.rangeEnds span');r[0].textContent='−'+scale.toFixed(0)+' year'+(scale>1?'s':'');r[1].textContent='+'+scale.toFixed(0)+' year'+(scale>1?'s':'');
+}
+function pause(){playing=false;$('#play').textContent='▶ Play'}
+$('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'Ⅱ Pause':'▶ Play';last=0};
+$('#back').onclick=()=>{pause();set(N-1)};$('#next').onclick=()=>{pause();set(N+1)};
+day.onchange=()=>{pause();set(+day.value);day.value=N.toFixed(2)};
+slider.oninput=()=>{pause();set(+slider.value)};
+model.onchange=()=>{syncReadouts();dirty=true};
+$('#reverse').onclick=()=>{dir=-1;$('#reverse').setAttribute('aria-pressed','true');$('#forward').setAttribute('aria-pressed','false')};
+$('#forward').onclick=()=>{dir=1;$('#reverse').setAttribute('aria-pressed','false');$('#forward').setAttribute('aria-pressed','true')};
+function resetCamera(){yaw=-1.02;pitch=mode==='sky'?.62:.26;zoom=1;dirty=true}
+$('#fit').onclick=resetCamera;
+$('#shell').onclick=()=>{shell=!shell;$('#shell').textContent=shell?'Egg on':'Egg off';$('#shell').setAttribute('aria-pressed',String(shell));dirty=true};
+$('#labels').onclick=()=>{labels=!labels;$('#labels').textContent=labels?'Labels on':'Labels off';$('#labels').setAttribute('aria-pressed',String(labels));dirty=true};
+function setMode(m){mode=m;for(const b of document.querySelectorAll('[data-mode]')){b.classList.toggle('active',b.dataset.mode===m);b.setAttribute('aria-pressed',String(b.dataset.mode===m))}$('#shell').disabled=m!=='assembly';$('#sceneTitle').textContent=m==='assembly'?'The cosmic egg':m==='exploded'?'Mechanical layers':'Astronomical registers';$('#sceneSubtitle').textContent=m==='assembly'?'Translucent enclosure surrounding the proposed mechanical instrument.':m==='exploded'?'The drive, planetary bays, lunar carrier and Dhruva reference separated along the assembly axis.':'The original directional model: remove the mechanical structure to observe the celestial registers.';$('#sceneFoot').textContent=m==='sky'?'Directional display · orbital radii illustrative':'Simplified mechanical concept · not fabrication CAD';resetCamera()}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>setMode(b.dataset.mode);
+let pointers=new Map();
+function distPts(){const a=[...pointers.values()];return a.length===2?Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]):0}
+c.onpointerdown=e=>{pointers.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),d0=distPts();pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const d1=distPts();if(d0>0)zoom=Math.max(.55,Math.min(2.7,zoom*d1/d0))}else{yaw-=(e.clientX-old[0])*.009;pitch=Math.max(-.95,Math.min(1.42,pitch+(e.clientY-old[1])*.008))}dirty=true};
+c.onpointerup=c.onpointercancel=e=>pointers.delete(e.pointerId);c.onwheel=e=>{e.preventDefault();zoom=Math.max(.55,Math.min(2.7,zoom*Math.exp(-e.deltaY*.001)));dirty=true};
+
+const gl=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
+if(!gl){$('#error').style.display='block';throw Error('WebGL unavailable')}
+const vert=`attribute vec3 pos,norm;
+uniform mat4 m,vp; uniform mat3 normalMatrix;
+varying vec3 P,VN;
+void main(){vec4 w=m*vec4(pos,1.);P=w.xyz;VN=normalMatrix*norm;gl_Position=vp*w;}`;
+const frag=`precision mediump float;
+uniform vec4 tint;uniform vec3 eye;uniform float glass;
+varying vec3 P,VN;
+void main(){vec3 n=normalize(VN);vec3 v=normalize(eye-P);
+if(glass>.5){float rim=pow(1.-abs(dot(n,v)),2.4);float h=pow(max(0.,dot(n,normalize(vec3(-.4,-.55,1.)))),15.);gl_FragColor=vec4(mix(tint.rgb,vec3(.85,.98,.94),rim*.65+h*.25),tint.a+rim*.24+h*.08);return;}
+vec3 key=normalize(vec3(-.45,-.5,.85));vec3 fill=normalize(vec3(.8,.4,.3));
+float diff=max(dot(n,key),0.);float back=max(dot(n,fill),0.);
+float spec=pow(max(dot(n,normalize(key+v)),0.),22.);
+vec3 lit=tint.rgb*(.48+.62*diff+.31*back)+vec3(1.,.87,.65)*spec*.23;
+gl_FragColor=vec4(lit,tint.a);}`;
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+let program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vert));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
+const loc={};for(const k of ['pos','norm'])loc[k]=gl.getAttribLocation(program,k);for(const k of ['m','vp','normalMatrix','tint','eye','glass'])loc[k]=gl.getUniformLocation(program,k);
+gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],length=a=>Math.hypot(...a),norm=a=>{let l=length(a);return l>1e-9?mul(a,1/l):[0,0,1]};
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+function mm(a,b){const d=Array(16).fill(0);for(let j=0;j<4;j++)for(let i=0;i<4;i++)for(let k=0;k<4;k++)d[j*4+i]+=a[k*4+i]*b[j*4+k];return d}
+function translate(p){const m=I();m[12]=p[0];m[13]=p[1];m[14]=p[2];return m}
+function scaling(p){const m=I();m[0]=p[0];m[5]=p[1];m[10]=p[2];return m}
+function rotX(a){const m=I(),C=Math.cos(a),S=Math.sin(a);m[5]=C;m[6]=S;m[9]=-S;m[10]=C;return m}
+function rotZ(a){const m=I(),C=Math.cos(a),S=Math.sin(a);m[0]=C;m[1]=S;m[4]=-S;m[5]=C;return m}
+function transform(m,p){const [x,y,z]=p;return [m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]]}
+function trs(parent,p,s,r=I()){return mm(parent,mm(translate(p),mm(r,scaling(s))))}
+function perspective(f,aspect,near,far){let q=1/Math.tan(f/2),a=Array(16).fill(0);a[0]=q/aspect;a[5]=q;a[10]=(far+near)/(near-far);a[11]=-1;a[14]=2*far*near/(near-far);return a}
+function lookAt(eye,at){let z=norm(sub(eye,at)),x=norm(cross([0,0,1],z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1]}
+function normalMatrix(m){let a=m.slice(0,3),b=m.slice(4,7),d=m.slice(8,11),det=dot(a,cross(b,d));if(Math.abs(det)<1e-12)return [1,0,0,0,1,0,0,0,1];return [...mul(cross(b,d),1/det),...mul(cross(d,a),1/det),...mul(cross(a,b),1/det)]}
+const color=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255,1];
+const C={bronze:color('#b88443'),gold:color('#d5bb77'),steel:color('#aab6ba'),teal:color('#527f79'),dark:color('#294445'),black:color('#18292c'),wood:color('#5e4330'),violet:color('#a680be'),moon:color('#b4d8dc'),sun:color('#ffcb65'),shell:[.52,.8,.75,.075],axis:color('#92c1b6')};
+function builder(){let data=[];return{tri(a,b,c,na,nb,nc){const n=norm(cross(sub(b,a),sub(c,a)));data.push(...a,...(na||n),...b,...(nb||n),...c,...(nc||n))},quad(a,b,c,d,n){this.tri(a,b,c,n,n,n);this.tri(a,c,d,n,n,n)},finish(){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return{buffer,count:data.length/6}}}}
+function radialMesh(outer,inner){const b=builder(),n=outer.length,pt=(r,a,z)=>[r*Math.cos(a),r*Math.sin(a),z];for(let i=0;i<n;i++){let j=(i+1)%n,a=T*i/n,q=T*(i+1)/n,u=outer[i],v=outer[j],A=pt(u,a,-.5),B=pt(v,q,-.5),C=pt(v,q,.5),D=pt(u,a,.5),ia=pt(inner,a,-.5),ib=pt(inner,q,-.5),ic=pt(inner,q,.5),id=pt(inner,a,.5);
+b.quad(A,B,C,D);if(inner>0){b.quad(ib,ia,id,ic);b.quad(D,C,ic,id,[0,0,1]);b.quad(B,A,ia,ib,[0,0,-1])}else{b.tri(D,C,[0,0,.5],[0,0,1],[0,0,1],[0,0,1]);b.tri(B,A,[0,0,-.5],[0,0,-1],[0,0,-1],[0,0,-1])}}return b.finish()}
+function sphereMesh(egg=false){const b=builder(),segments=egg?80:32,lats=egg?54:20;const point=(i,j)=>{let a=T*i/segments,phi=egg?Math.acos(.6)+(Math.PI-Math.acos(.6))*j/lats:Math.PI*j/lats,zz=-Math.cos(phi),r=Math.sin(phi);if(egg){r*=1-.18*zz;return[r*Math.cos(a),r*Math.sin(a),zz]}return[r*Math.cos(a),r*Math.sin(a),zz]};const normal=p=>egg?norm([p[0],p[1],p[2]+.18]):p;for(let j=0;j<lats;j++)for(let i=0;i<segments;i++){let a=point(i,j),d=point(i,j+1),cc=point(i+1,j+1),bb=point(i+1,j);if(egg||j>0)b.tri(a,bb,cc,normal(a),normal(bb),normal(cc));if(j<lats-1)b.tri(a,cc,d,normal(a),normal(cc),normal(d))}return b.finish()}
+function boxMesh(){const b=builder(),a=[-.5,-.5,-.5],d=[.5,.5,.5],x=(i,j,k)=>[i?d[0]:a[0],j?d[1]:a[1],k?d[2]:a[2]];b.quad(x(0,0,0),x(0,0,1),x(0,1,1),x(0,1,0),[-1,0,0]);b.quad(x(1,0,0),x(1,1,0),x(1,1,1),x(1,0,1),[1,0,0]);b.quad(x(0,0,0),x(1,0,0),x(1,0,1),x(0,0,1),[0,-1,0]);b.quad(x(0,1,0),x(0,1,1),x(1,1,1),x(1,1,0),[0,1,0]);b.quad(x(0,0,0),x(0,1,0),x(1,1,0),x(1,0,0),[0,0,-1]);b.quad(x(0,0,1),x(1,0,1),x(1,1,1),x(0,1,1),[0,0,1]);return b.finish()}
+const meshes={cyl:radialMesh(Array(48).fill(1),0),sphere:sphereMesh(),egg:sphereMesh(true),box:boxMesh()},ringCache=new Map(),gearCache=new Map();
+function ringMesh(r){let k=Math.round(r*1000)/1000;if(!ringCache.has(k))ringCache.set(k,radialMesh(Array(96).fill(1),k));return ringCache.get(k)}
+function gearMesh(n){if(!gearCache.has(n)){let r=[];for(let i=0;i<n;i++)r.push(.86,1,1,.86);gearCache.set(n,radialMesh(r,.24))}return gearCache.get(n)}
+let opaque=[],transparent=[],tags=[],viewProj,eye;
+function draw(mesh,m,col,glass=false){(col[3]<.999||glass?transparent:opaque).push({mesh,m,col,glass})}
+function cylinder(P,p,r,h,col){draw(meshes.cyl,trs(P,p,[r,r,h]),col)}
+function sphere(P,p,r,col){draw(meshes.sphere,trs(P,p,[r,r,r]),col)}
+function ring(P,p,r,w,h,col){draw(ringMesh(Math.max(.03,1-w/r)),trs(P,p,[r,r,h]),col)}
+function box(P,p,s,col,r=I()){draw(meshes.box,trs(P,p,s,r),col)}
+function rod(P,a,b,r,col){const d=sub(b,a),z=norm(d),x=norm(cross(Math.abs(z[2])>.9?[0,1,0]:[0,0,1],z)),y=cross(z,x);if(length(d)<1e-6)return;let basis=[...x,0,...y,0,...z,0,0,0,0,1];draw(meshes.cyl,trs(P,mul(add(a,b),.5),[r,r,length(d)],basis),col)}
+function gear(P,p,r,h,n,a,col){draw(gearMesh(n),trs(P,p,[r,r,h],rotZ(a)),col);ring(P,p,r*.42,r*.13,h+.03,C.steel)}
+function hoop(P,z,r,w,h,col){ring(P,[0,0,z],r,w,h,col)}
+function polar(r,a,z=0){return[r*Math.cos(a),r*Math.sin(a),z]}
+function tag(P,p,label,color='#c6d9d4',side=0){tags.push({p:transform(P,p),label,color,side})}
+function belt(P,a,b,r,z){const d=norm([b[0]-a[0],b[1]-a[1],0]),s=[-d[1]*r,d[0]*r,0];for(let sign of [-1,1]){const v=mul(s,sign);let x=add([a[0],a[1],z],v),y=add([b[0],b[1],z],v);rod(P,x,y,.037,C.black)}for(let p of [a,b])ring(P,[p[0],p[1],z],r+.035,.06,.08,C.black)}
+function wheel(P,p,r,a){let w=mm(P,mm(translate(p),rotZ(a)));hoop(w,0,r,.085,.095,C.gold);cylinder(w,[0,0,0],.13,.12,C.bronze);for(let i=0;i<3;i++)rod(w,polar(.10,T*i/3),polar(r-.035,T*i/3),.035,C.bronze);cylinder(w,[r-.04,0,.14],.065,.25,C.dark)}
+// This is a deliberately dimensionless, simplified model of the CAD topology.
+// Approximate exterior proportions and generic teeth only; no engineering
+// layout data, exact part coordinates, fits, or private fabrication geometry.
+function buildMachine(p,ex){
+ const W=I(),base=W,lower=translate([0,0,ex*.16]),tilt=22.5*rad;
+ // Stepped plinth, stationary layers, open deck and small transmission banks.
+ cylinder(base,[0,0,.02],3.05,.21,C.black);cylinder(base,[0,0,.17],2.88,.13,C.wood);ring(base,[0,0,.245],2.91,.095,.06,C.bronze);cylinder(base,[0,0,.29],2.78,.09,C.dark);
+ box(lower,[0,0,.43],[3.92,3.38,.18],C.dark);
+ for(let x of [-1.83,1.83])for(let y of [-1.53,1.53]){rod(lower,[x,y,.45],[x,y,1.79],.075,C.steel);cylinder(lower,[x,y,.57],.13,.14,C.bronze);cylinder(lower,[x,y,1.71],.13,.13,C.bronze)}
+ for(let y of [-1.53,1.53])box(lower,[0,y,1.72],[3.84,.13,.13],C.teal);
+ for(let x of [-1.83,1.83])box(lower,[x,0,1.72],[.13,3.17,.13],C.teal);
+ for(let z of [.65,1.48]){for(let x of [-1.35,0,1.35])box(lower,[x,.03,z],[.12,3.03,.08],C.dark)}
+ // Representative static transmission gear banks. No claimed mesh ratios.
+ for(let row=0;row<3;row++)for(let j=0;j<5;j++){
+   let x=-1.42+j*.71,y=-1.05+row*1.05,zz=.82+((j+row)%2)*.07,r=.23+.045*((j+row)%3);
+   gear(lower,[x,y,zz],r,.11,16+4*((row+j)%3),j*.13+row*.27,(j+row)%3===0?C.gold:C.bronze);
+   rod(lower,[x,y,.51],[x,y,1.59],.035,C.steel);
+   if((row+j)%2===0)gear(lower,[x,y,1.27],r*.80,.08,18,j*.12,C.bronze)
+ }
+ const hx=1.35,hy=-2.18,bus=[hx,-1.17],hand=[hx,hy];
+ for(let a of [bus,hand]){rod(lower,[a[0],a[1],.38],[a[0],a[1],1.98],.045,C.steel);cylinder(lower,[a[0],a[1],1.48],.11,.12,C.teal);gear(lower,[a[0],a[1],1.62],.18,.10,20,T*N,C.gold)}
+ belt(lower,bus,hand,.18,1.62);wheel(lower,[hx,hy,1.96],.38,T*N);box(lower,[hx,-1.84,1.53],[.22,.85,.10],C.teal);
+ tag(lower,[hx,hy,1.99],'Day-rate handwheel','#e7c990',1);tag(lower,[-1.55,-.58,.94],'Transmission base','#d8b776',-1);
+ // Side drives and the stationary inclined cradle.
+ const center=[0,0,4.10+ex*.62],tilted=mm(translate(center),rotX(tilt));
+ const footAngles=[Math.PI/2,Math.PI*7/6,Math.PI*11/6];
+ for(let a of footAngles){let u=transform(tilted,polar(2.13,a,-1.42));rod(W,[u[0],u[1],.34],u,.065,C.teal);sphere(W,u,.09,C.steel)}
+ for(let z of [-1.42,-.57,.62,1.39])hoop(tilted,z,2.24,z===-1.42?.15:.095,.095,C.teal);
+ for(let a of footAngles){rod(tilted,polar(2.19,a,-1.42),polar(2.19,a,1.39),.055,C.teal);for(let z of [-1.42,1.39])cylinder(tilted,polar(2.10,a,z),.12,.14,C.steel)}
+ for(let a of [0,Math.PI]){rod(tilted,polar(2.2,a,-1.10),polar(2.2,a,1.53),.035,C.steel);cylinder(tilted,polar(2.2,a,1.49),.12,.12,C.bronze)}
+ tag(tilted,polar(2.24,Math.PI,.62),'Fixed inclined cradle','#a6c9bd',-1);
+ const cassette=mm(tilted,rotZ(p.theta));
+ hoop(cassette,-1.31,1.98,.17,.12,C.bronze);hoop(cassette,1.29,1.98,.14,.12,C.bronze);
+ for(let a=0;a<T-.1;a+=T/6){rod(cassette,polar(1.91,a,-1.32),polar(1.91,a,1.29+ex*.8),.032,C.steel);rod(cassette,polar(.12,a,-1.31),polar(1.93,a,-1.31),.05,C.bronze)}
+ rod(tilted,[0,0,-1.55],[0,0,1.54+ex*.8],.075,C.steel);cylinder(tilted,[0,0,-1.48],.22,.14,C.bronze);
+ // Two lower routing decks, simplified positive-drive columns.
+ for(let i=0;i<2;i++){let z=-1.05+i*.36;hoop(cassette,z,1.75,.10,.075,C.dark);for(let j=0;j<5;j++){let a=T*j/5+.3;let q=polar(.88,a,z);gear(cassette,q,.21,.105,20,0,j%2?C.bronze:C.gold);rod(cassette,[q[0],q[1],z-.16],[q[0],q[1],z+.16],.027,C.steel)}gear(cassette,[0,0,z],.28,.11,24,0,C.bronze)}
+ // Five axial cassettes, ordered Saturn → Mercury as in the nominal stack.
+ for(let i=0;i<5;i++){
+   const pi=4-i,planet=planets[pi],co=color(planet[7]),z=-.19+i*.29+ex*(.10+i*.18),bay=mm(cassette,translate([0,0,z]));
+   hoop(bay,0,1.89,.08,.055,C.dark);for(let a of [.1,2.2,4.3])rod(bay,polar(.17,a,0),polar(1.82,a,0),.024,C.steel);
+   // Generic offset crank, belt and slotted arm: pose follows the virtual phase.
+   const crank=[-.68,0],column=[.55,.50];gear(bay,[crank[0],crank[1],.075],.15,.055,16,0,C.bronze);gear(bay,[column[0],column[1],.075],.15,.055,16,0,C.bronze);belt(bay,crank,column,.15,.075);
+   const a=p.a[pi]-p.theta,arm=mm(bay,rotZ(a));cylinder(bay,[0,0,.10],.12,.11,co);
+   for(let s of [-1,1])rod(arm,[.12,s*.036,.125],[1.69,s*.036,.125],.022,co);
+   rod(arm,[1.69,-.036,.125],[1.69,.036,.125],.024,co);sphere(arm,[1.68,0,.15],.067,co);
+   if(ex>.6)tag(arm,[1.68,0,.15],planet[0],planet[7],i%2?1:-1);
+ }
+ tag(cassette,[1.7,0,.45+ex*.5],'Annual / planetary cassette','#d8b776',1);
+ // Solar pointer sits on annual rotating housing.
+ const sunArm=mm(tilted,rotZ(p.solar));const sz=1.46+ex*.92;
+ hoop(cassette,sz,2.03,.035,.035,C.gold);rod(sunArm,[0,0,sz],[1.91,0,sz],.032,C.gold);sphere(sunArm,[1.91,0,sz],.116,C.sun);
+ // Upper lunar assembly: nodal cage and lunar plane relative to the inclined shaft.
+ const lunar=mm(tilted,translate([0,0,2.27+ex*1.25])),node=mm(lunar,rotZ(p.node)),moon=mm(node,rotX(5.15*rad));rod(tilted,[0,0,1.40+ex*.82],[0,0,2.62+ex*1.25],.048,C.steel);
+ cylinder(lunar,[0,0,-.22],.23,.16,C.teal);ring(node,[0,0,-.09],.39,.10,.07,C.violet);
+ rod(node,[-1,0,-.15],[1,0,-.15],.031,C.violet);for(let s of [-1,1]){rod(node,[s,0,-.15],[s,0,0],.023,C.violet);sphere(node,[s,0,0],.071,C.violet)}
+ hoop(moon,0,.79,.035,.035,C.moon);rod(moon,[0,0,0],polar(.76,p.f),.027,C.moon);sphere(moon,polar(.76,p.f),.096,C.moon);tag(lunar,[.6,0,.2],'Lunar & nodal carrier','#c8cadc',1);
+ const lunarWorld=transform(lunar,[0,0,0]),dz=lunarWorld[2]+1.16+ex*.27,dc=[lunarWorld[0],lunarWorld[1],dz];
+ // Vertical Dhruva reference and side transfer drive, separate from inclined spindle.
+ const gantryX=2.31,gantryY=.04;rod(W,[gantryX,gantryY,.34],[gantryX,gantryY,dz+.34],.064,C.teal);rod(W,[gantryX,gantryY,dz+.34],[dc[0],dc[1],dz+.34],.065,C.teal);
+ rod(W,[gantryX-.13,gantryY,.92],[gantryX-.13,gantryY,dz+.01],.036,C.steel);gear(W,[gantryX-.13,gantryY,dz+.02],.17,.08,20,p.chi,C.bronze);gear(W,dc,.17,.08,20,p.chi,C.bronze);belt(W,[gantryX-.13,gantryY],[dc[0],dc[1]],.17,dz+.02);
+ rod(W,[dc[0],dc[1],dz-.08],[dc[0],dc[1],dz+.38],.045,C.steel);
+ const daily=mm(translate(dc),rotZ(p.chi));hoop(daily,-.12,1.34,.043,.04,C.axis);for(let a=0;a<T-.1;a+=Math.PI/2)rod(daily,polar(.16,a,-.12),polar(1.30,a,-.12),.024,C.axis);sphere(W,[dc[0],dc[1],dz+.39],.085,C.steel);
+ tag(W,[dc[0],dc[1],dz+.4],'Dhruva · daily reference','#b3d3d0',1);
+ if(mode==='assembly'&&shell){
+   // Proposed translucent egg; no exact manufacture or guard claims.
+   const eggM=trs(W,[0,0,3.95],[3.42,3.42,6.10]);draw(meshes.egg,eggM,C.shell,true);
+   // A very fine bottom seam at its plinth; egg tapers toward the apex.
+   const a=[.52,.73,.68,.23];ring(W,[0,0,.30],3.032,.035,.035,a)
+ }
+}
+function buildSky(p){
+ const W=I(),carrier=mm(rotZ(p.chi),rotX(22.5*rad));
+ hoop(W,0,2.25,.016,.018,C.axis);rod(W,[0,0,-2.1],[0,0,2.1],.021,C.steel);sphere(W,[0,0,2.1],.055,C.steel);tag(W,[0,0,2.1],'Dhruva','#b3d3d0');
+ hoop(carrier,0,2.15,.019,.024,C.gold);sphere(carrier,polar(2.05,p.solar),.084,C.sun);tag(carrier,polar(2.05,p.solar),'Sun','#ffcf76');
+ const node=mm(carrier,rotZ(p.node)),moon=mm(node,rotX(5.15*rad));hoop(moon,0,.70,.017,.018,C.moon);sphere(moon,polar(.70,p.f),.052,C.moon);tag(moon,polar(.70,p.f),'Moon','#d4eaec');
+ rod(node,[-1,0,0],[1,0,0],.008,C.violet);for(let i of [0,1]){let pos=polar(1,i*Math.PI);sphere(node,pos,.04,C.violet);tag(node,pos,i?'Ketu':'Rāhu','#c7a1df')}
+ for(let i=0;i<5;i++){let r=1.1+i*.2,col=color(planets[i][7]);hoop(carrier,0,r,.010,.014,C.dark);sphere(carrier,polar(r,p.a[i]),.057,col);tag(carrier,polar(r,p.a[i]),planets[i][0],planets[i][7])}
+ sphere(W,[0,0,0],.05,C.gold);tag(W,[0,0,0],'Meru','#e4c893')
+}
+function issue(it){const {mesh,m,col,glass}=it;gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buffer);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,24,0);gl.vertexAttribPointer(loc.norm,3,gl.FLOAT,false,24,12);gl.enableVertexAttribArray(loc.pos);gl.enableVertexAttribArray(loc.norm);gl.uniformMatrix4fv(loc.m,false,new Float32Array(m));gl.uniformMatrix3fv(loc.normalMatrix,false,new Float32Array(normalMatrix(m)));gl.uniform4fv(loc.tint,new Float32Array(col));gl.uniform1f(loc.glass,glass?1:0);gl.drawArrays(gl.TRIANGLES,0,mesh.count)}
+function project(p,w,h){let m=viewProj,[x,y,z]=p,ww=m[3]*x+m[7]*y+m[11]*z+m[15];if(ww<=0)return null;return[(m[0]*x+m[4]*y+m[8]*z+m[12])/ww*w/2+w/2,(-m[1]*x-m[5]*y-m[9]*z-m[13])/ww*h/2+h/2]}
+function drawTags(w,h){ctx.clearRect(0,0,w,h);if(!labels)return;ctx.font='12px system-ui';ctx.textBaseline='middle';if(mode==='sky'){
+ let occupied=[];for(let k of tags){let a=project(k.p,w,h);if(!a||a[0]<0||a[0]>w||a[1]<0||a[1]>h)continue;let x=a[0]+7,y=a[1]-9,len=ctx.measureText(k.label).width;while(occupied.some(q=>x<q.x+q.w+5&&x+len+5>q.x&&Math.abs(y-q.y)<15))y+=16;if(y>h-20)y=h-20;occupied.push({x,y,w:len});ctx.strokeStyle=k.color+'88';ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(x-2,y);ctx.stroke();ctx.fillStyle='#132224db';ctx.fillRect(x-3,y-8,len+6,16);ctx.fillStyle=k.color;ctx.fillText(k.label,x,y)}
+ }else if(w>580){let groups=[[],[]];for(const k of tags){const a=project(k.p,w,h);if(a&&a[0]>5&&a[0]<w-5&&a[1]>15&&a[1]<h-15)groups[k.side<0?0:1].push({...k,a})}for(let i=0;i<2;i++){let g=groups[i].sort((a,b)=>a.a[1]-b.a[1]);let ys=g.map(t=>Math.max(100,Math.min(h-44,t.a[1])));for(let j=1;j<ys.length;j++)ys[j]=Math.max(ys[j],ys[j-1]+24);if(ys.length&&ys[ys.length-1]>h-40){let shift=ys[ys.length-1]-(h-40);ys=ys.map(x=>x-shift)}
+ for(let j=0;j<g.length;j++){let t=g[j],y=ys[j],len=ctx.measureText(t.label).width,x=i===0?17:w-17-len,edge=i===0?x+len+7:x-7,elbow=i===0?Math.min(t.a[0]-5,edge+22):Math.max(t.a[0]+5,edge-22);ctx.strokeStyle=t.color+'78';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(...t.a);ctx.lineTo(elbow,y);ctx.lineTo(edge,y);ctx.stroke();ctx.fillStyle=t.color;ctx.beginPath();ctx.arc(...t.a,2,0,T);ctx.fill();ctx.fillStyle='#112022eb';ctx.fillRect(x-4,y-9,len+8,18);ctx.fillStyle=t.color;ctx.fillText(t.label,x,y)}
+ }}
+}
+function render(now){
+ let dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+ if(playing&&dt)set(N+dir*Number(speed.value)*dt);
+ const targetEx=mode==='exploded'?1:0;if(Math.abs(explode-targetEx)>.002){explode+=(targetEx-explode)*Math.min(1,dt*8);dirty=true}else if(explode!==targetEx){explode=targetEx;dirty=true}
+ let w=c.clientWidth,h=c.clientHeight,d=Math.min(window.devicePixelRatio||1,2);if(w&&h&&(c.width!==Math.round(w*d)||c.height!==Math.round(h*d))){c.width=o.width=Math.round(w*d);c.height=o.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);dirty=true}
+ if(dirty&&w&&h){dirty=false;opaque=[];transparent=[];tags=[];const sky=mode==='sky',center=sky?[0,0,0]:[0,0,4.45+explode*1.36],aspect=w/h,dist=(sky?8.5:16.8+explode*4.1)/zoom*Math.max(1,.74/aspect);eye=add(center,[dist*Math.cos(pitch)*Math.cos(yaw),dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch)]);viewProj=mm(perspective(37*rad,aspect,.15,160),lookAt(eye,center));gl.viewport(0,0,c.width,c.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(loc.vp,false,new Float32Array(viewProj));gl.uniform3fv(loc.eye,new Float32Array(eye));const p=phases(N,model.value);sky?buildSky(p):buildMachine(p,explode);gl.depthMask(true);for(let it of opaque)issue(it);gl.depthMask(false);transparent.sort((a,b)=>length(sub(eye,b.m.slice(12,15)))-length(sub(eye,a.m.slice(12,15))));for(let it of transparent)issue(it);gl.depthMask(true);drawTags(w,h)}
+ requestAnimationFrame(render);
+}
+syncReadouts();new ResizeObserver(()=>dirty=true).observe(c);requestAnimationFrame(render);
+</script></body></html>
