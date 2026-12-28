@@ -19,7 +19,7 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 </style>
 </head>
 <body>
-<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.14 · visitor experience preview</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
+<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.14 · visitor experience preview</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button><a id="ujjainLink" href="ujjain.html" style="display:inline-flex;align-items:center;color:var(--gold);font-size:13px;padding:8px 9px;text-decoration:none;white-space:nowrap">Ujjain sky ↗</a></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
 <main class="layout">
 <section class="stage" aria-label="Interactive three-dimensional clock">
 <canvas id="view" aria-label="3D Cosmic Clock, drag to rotate and scroll to zoom"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
@@ -482,4 +482,4 @@ function render(now){
  requestAnimationFrame(render);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!wallMode){pause();last=0}});setMode(wallMode||'construction');initWall();new ResizeObserver(()=>dirty=true).observe(c);requestAnimationFrame(render);
-</script></body></html>
+</script><script>document.getElementById("ujjainLink").addEventListener("click",function(){this.href="ujjain.html?day="+encodeURIComponent(N)});</script></body></html>
