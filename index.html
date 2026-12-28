@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cosmic Clock of Kāla · v0.17</title>
+<title>Cosmic Clock of Kāla · v0.19</title>
 <style>
 :root{color-scheme:dark;--bg:#10191b;--panel:#172426;--line:#314446;--text:#ece7d9;--muted:#a0b4b1;--gold:#d8b776;--accent:#a6d0c4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:6px;background:#202e30;padding:9px 10px;cursor:pointer}button:hover,select:hover{border-color:#7faaa1}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}button[aria-pressed=true],button.active{background:#334541;border-color:#91b7a9;color:#ecf8f0}button.primary{background:#d8b776;color:#20251f;border:1px solid #d8b776;font-weight:700}button.primary:hover{background:#f0cf8a}button:disabled{opacity:.45;cursor:default}button.small{font-size:12px;padding:7px 10px}
@@ -19,7 +19,7 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 </style>
 </head>
 <body>
-<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.17 · visitor experience preview</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button><a id="ujjainLink" href="ujjain.html" style="display:inline-flex;align-items:center;color:var(--gold);font-size:13px;padding:8px 9px;text-decoration:none;white-space:nowrap">Ujjain sky ↗</a></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
+<header><div><h1>Cosmic Clock of Kāla</h1><div class="version">v0.19 · V8 winding ledger</div></div><nav class="modes" aria-label="Viewing modes"><button data-mode="construction" class="active" aria-pressed="true">Construction</button><button data-mode="cosmos" aria-pressed="false">Cosmos</button><button data-mode="assembly" aria-pressed="false">Mechanism</button><button data-mode="plan" aria-pressed="false">Bhūmaṇḍala</button><button data-mode="exploded" aria-pressed="false">Exploded</button><button data-mode="sky" aria-pressed="false">Astronomical</button><a id="ujjainLink" href="ujjain.html" style="display:inline-flex;align-items:center;color:var(--gold);font-size:13px;padding:8px 9px;text-decoration:none;white-space:nowrap">Ujjain sky ↗</a></nav><div class="wallStatus" id="wallStatus" role="status" aria-live="polite">Waiting for clock source</div></header>
 <main class="layout">
 <section class="stage" aria-label="Interactive three-dimensional clock">
 <canvas id="view" aria-label="3D Cosmic Clock, drag to rotate and scroll to zoom"></canvas><canvas id="overlay" aria-hidden="true"></canvas>
@@ -48,19 +48,16 @@ header{height:84px;display:flex;align-items:center;justify-content:space-between
 <p class="note"><strong>One input, one day per turn.</strong> Phase calculations are unchanged from v0.9. Construction illustrates the annular frame, captive trim-pocket reservations and disconnect housing, not validated fabrication CAD. Opening the service panel holds the virtual clock; physical isolation is still under engineering review. Exact engineering calculations remain private. A shared metric scale for the entire instrument is not claimed. </p>
 <a class="link" href="https://github.com/dharmavira/cosmic-clock-simulator">Public simulator repository</a>
 </aside></main>
+<script src="kala-core.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),c=$('#view'),o=$('#overlay'),ctx=o.getContext('2d');
-const T=2*Math.PI,Y=365.25636,L=27.32166,F=27.21222,rad=Math.PI/180;
-const planets=[['Mercury',0,2,0,1,17937000,.389108,'#b6bfc0'],['Venus',1,1,1,1,7022388,.723478,'#e6cb92'],['Mars',2,3,2,-1,2296832,1.507839,'#d77a55'],['Jupiter',4,4,1,-1,364220,5.214250,'#d9b28a'],['Saturn',5,5,1,-1,146568,9.530393,'#d8c47c']];
+const {T,Y,L,F,D:rad}=KalaCore;
+const planetColors=['#b6bfc0','#e6cb92','#d77a55','#d9b28a','#d8c47c'];
+const planets=KalaCore.spec.planets.map((p,i)=>[p.name,p.radial_rank,p.vertical_rank,p.branch,p.sign,p.winding,p.radius,planetColors[i]]);
 const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)],rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]],unit=a=>[Math.cos(a),Math.sin(a),0],mul=(p,r)=>p.map(x=>x*r);
-// Frozen v0.9 equations. Physical rendering separates the axial register bays;
-// astronomical mode uses the original global carrier transform and radii.
-function phases(N,model){
- const t=N/Y,theta=T*t,chi=-T*(Y+1)*t,solar=theta+Math.PI,l=T*(N/L+.5),node=T*N*(1/L-1/F),f=l-node;
- const a=planets.map(p=>{let [name,n,k,b,sign,count,rr]=p,r=model.endsWith('-R')?rr:2**(n-1.5),nu=model.startsWith('H1')?count/4320000:1+sign/(b+6/(5*2**k)),delta=T*(nu-1)*t;return theta+Math.atan2(r*Math.sin(delta),-1+r*Math.cos(delta))});
- let nd=Math.abs(((f/T+.25)% .5+.5)%.5-.25)*360;return {theta,chi,solar,l,node,f,a,nd};
-}
+// V8 shared mathematical core; the visible geometry remains schematic.
+const phases=KalaCore.phases;
 let N=0,playing=false,dir=1,mode='construction',shell=true,labels=true,plane=true,scaleMode='log',highlight=-1,last=0,dirty=true,explode=0;
 let yaw=-1.02,pitch=.24,zoom=1,serviceOpen=false;
 const modes13=['construction','cosmos','assembly','plan','exploded','sky'];
@@ -75,7 +72,7 @@ function meanEclipse(n,p=phases(n,model.value)){
  let d=(p.l-p.solar)/T,k=Math.floor(2*d+.5),x=d-k/2;
  if(Math.abs(x*360)>.5)return 'No mean syzygy';
  let q=(1/F)/(1/L-1/Y),f=p.f/T-q*x;
- let nd=Math.abs(mod(f+.25,.5)-.25)*360,solar=mod(k,2)===0,limit=solar?15.171:18.964;
+ let nd=Math.abs(mod(f+.25,.5)-.25)*360,solar=mod(k,2)===0,limit=KalaCore.spec.eclipse_gates_deg[solar?0:1];
  return (solar?'Solar':'Lunar')+' · '+(nd<=limit?'candidate':'outside window');
 }
 function updateWallReadouts(p){if(!wallMode||!wallHasData)return;$('#wallDay').textContent=N.toFixed(3);$('#wallAnnual').textContent=deg(p.theta);$('#wallMoon').textContent=deg(p.l);$('#wallEclipse').textContent=meanEclipse(N,p)}
@@ -256,7 +253,7 @@ function wheel(P,p,r,a){let w=mm(P,mm(translate(p),rotZ(a)));hoop(w,0,r,.085,.09
 // Approximate exterior proportions and generic teeth only; no engineering
 // layout data, exact part coordinates, fits, or private fabrication geometry.
 function buildMachine(p,ex){
- const W=I(),base=W,lower=translate([0,0,ex*.16]),tilt=22.5*rad;
+ const W=I(),base=W,lower=translate([0,0,ex*.16]),tilt=KalaCore.spec.inclination_deg*rad;
  // Stepped plinth, stationary layers, open deck and small transmission banks.
  cylinder(base,[0,0,.02],3.05,.21,C.black);cylinder(base,[0,0,.17],2.88,.13,C.wood);ring(base,[0,0,.245],2.91,.095,.06,C.bronze);cylinder(base,[0,0,.29],2.78,.09,C.dark);
  box(lower,[0,0,.43],[3.92,3.38,.18],C.dark);
@@ -308,7 +305,7 @@ function buildMachine(p,ex){
  const sunArm=mm(tilted,rotZ(p.solar));const sz=1.46+ex*2.1;
  hoop(cassette,sz,2.03,.035,.035,C.gold);rod(sunArm,[0,0,sz],[1.91,0,sz],.032,C.gold);sphere(sunArm,[1.91,0,sz],.116,C.sun);
  // Upper lunar assembly: nodal cage and lunar plane relative to the inclined shaft.
- const lunar=mm(tilted,translate([0,0,2.27+ex*2.75])),node=mm(lunar,rotZ(p.node)),moon=mm(node,rotX(5.15*rad));rod(tilted,[0,0,1.40+ex*2.1],[0,0,2.62+ex*2.75],.048,C.steel);
+ const lunar=mm(tilted,translate([0,0,2.27+ex*2.75])),node=mm(lunar,rotZ(p.node)),moon=mm(node,rotX(KalaCore.spec.lunar_inclination_deg*rad));rod(tilted,[0,0,1.40+ex*2.1],[0,0,2.62+ex*2.75],.048,C.steel);
  cylinder(lunar,[0,0,-.22],.23,.16,C.teal);ring(node,[0,0,-.09],.39,.10,.07,C.violet);
  rod(node,[-1,0,-.15],[1,0,-.15],.031,C.violet);for(let s of [-1,1]){rod(node,[s,0,-.15],[s,0,0],.023,C.violet);sphere(node,[s,0,0],.071,C.violet)}
  hoop(moon,0,.79,.035,.035,C.moon);rod(moon,[0,0,0],polar(.76,p.f),.027,C.moon);sphere(moon,polar(.76,p.f),.096,C.moon);tag(lunar,[.6,0,.2],'Lunar & nodal carrier','#c8cadc',1);
@@ -457,10 +454,10 @@ function buildConstruction(p){
 
 }
 function buildSky(p){
- const W=I(),carrier=mm(rotZ(p.chi),rotX(22.5*rad));
+ const W=I(),carrier=mm(rotZ(p.chi),rotX(KalaCore.spec.inclination_deg*rad));
  hoop(W,0,2.25,.016,.018,C.axis);rod(W,[0,0,-2.1],[0,0,2.1],.021,C.steel);sphere(W,[0,0,2.1],.055,C.steel);tag(W,[0,0,2.1],'Dhruva','#b3d3d0');
  hoop(carrier,0,2.15,.019,.024,C.gold);sphere(carrier,polar(2.05,p.solar),.084,C.sun);tag(carrier,polar(2.05,p.solar),'Sun','#ffcf76');
- const node=mm(carrier,rotZ(p.node)),moon=mm(node,rotX(5.15*rad));hoop(moon,0,.70,.017,.018,C.moon);sphere(moon,polar(.70,p.f),.052,C.moon);tag(moon,polar(.70,p.f),'Moon','#d4eaec');
+ const node=mm(carrier,rotZ(p.node)),moon=mm(node,rotX(KalaCore.spec.lunar_inclination_deg*rad));hoop(moon,0,.70,.017,.018,C.moon);sphere(moon,polar(.70,p.f),.052,C.moon);tag(moon,polar(.70,p.f),'Moon','#d4eaec');
  rod(node,[-1,0,0],[1,0,0],.008,C.violet);for(let i of [0,1]){let pos=polar(1,i*Math.PI);sphere(node,pos,.04,C.violet);tag(node,pos,i?'Ketu':'Rāhu','#c7a1df')}
  for(let i=0;i<5;i++){let r=1.1+i*.2,col=color(planets[i][7]);hoop(carrier,0,r,.010,.014,C.dark);sphere(carrier,polar(r,p.a[i]),.057,col);tag(carrier,polar(r,p.a[i]),planets[i][0],planets[i][7])}
  sphere(W,[0,0,0],.05,C.gold);tag(W,[0,0,0],'Meru','#e4c893')

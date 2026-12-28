@@ -1,6 +1,6 @@
 # Cosmic Clock of Kāla — Browser Simulator
 
-**v0.14 visitor experience preview**
+**v0.19 — V8 received historical winding ledger**
 
 [Launch the interactive simulator](https://dharmavira.github.io/cosmic-clock-simulator/)
 
@@ -14,5 +14,9 @@
 - All astronomical phases and greater-calendar readings are driven by the same handwheel input. The upper-loka rings are stationary spatial registrations, not independent orbiting bodies.
 
 The elevation is schematic and intentionally magnifies the lower mechanism. The Cosmos and Bhūmaṇḍala views show the full mathematical registration; Construction shows a distinct annular spatial schematic with its center omitted to clear the core. Its fixed shifted logarithmic radial display is not a metric scale. Geometry, enclosure, and hardware are concepts, not fabrication drawings. The adopted radial data are display registrations, not heliocentric planetary orbits.
+
+**Mathematical core:** both pages import the same `kala-core.js`. The received Sūrya Siddhānta mean revolution counts (Burgess 1860, ch. I, p. 161; EFEO HIC manual, p. 12) are 17,937,060, 7,022,376, 2,296,832, 364,220 and 146,568 in Mercury-to-Saturn order, divided by 4,320,000. This resolves the previous mixed ledger without changing the harmonic reference or recovered radii. The annual and lunar units remain modern adopted mean periods; the model is not the full historical true-longitude algorithm. The observer page is H1-R only; the main viewer offers all four variants.
+
+The astronomical view uses schematic annular radii and retains daily rotation. The five continuous greater-calendar readings use floating-point days; the exact phase of day-scale increments is not resolved at cosmological epochs. The discrete five-year, yuga and manvantara subregisters and literal elevated projections are not yet implemented.
 
 WebGL-capable browser required; no downloads or external libraries. The public viewer includes only the visual registers and their necessary client-side phase calculations. The book, detailed research, engineering documentation, CAD, validation, and mechanical fabrication geometry remain private.
