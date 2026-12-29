@@ -35,15 +35,15 @@ aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1
 <section class="panel"><h2>Geometry layers</h2><div class="checks">
 <label><input type="checkbox" id="shell" checked> Enclosure</label><label><input type="checkbox" id="sphere" checked> Celestial sphere</label>
 <label><input type="checkbox" id="deck" checked> Bhūmaṇḍala</label><label><input type="checkbox" id="ecliptic" checked> Ecliptic disk</label>
-<label><input type="checkbox" id="heights" checked> Height ledger</label><label><input type="checkbox" id="lokaloka" checked> Lokāloka guide</label>
+<label><input type="checkbox" id="heights" checked> Height ledger</label><label><input type="checkbox" id="lokaloka" checked> Lokāloka boundary</label>
 <label><input type="checkbox" id="projected" checked> Sky projection</label><label><input type="checkbox" id="trial" checked> Trial positions</label>
 <label><input type="checkbox" id="rays"> Sightlines</label><label><input type="checkbox" id="labels" checked> Labels</label>
 <label><input type="checkbox" id="axialRays"> Axial sightlines</label>
 </div><div class="control"><label for="zoom">Camera zoom (linear dimensions unchanged)</label><input id="zoom" type="range" min="-0.3" max="3" step="0.01" value="0"></div>
 <div class="row"><button id="zoomOut">− Zoom</button><button id="zoomIn">+ Zoom</button></div>
 <p class="small">Markers, strokes and lettering are screen-sized for legibility. They are not physical object diameters.</p></section>
-<section class="panel"><h2>Registered dimensions</h2><div class="ledger"><div><span>Bhūmaṇḍala radius</span><strong>248.30 M</strong></div><div><span>Seven oceans' outer edge</span><strong>25.35 M</strong></div><div><span>Mānasottara radius</span><strong>15.75 M</strong></div><div><span>Dhruva height</span><strong>3.80 M</strong></div><div><span>Satyaloka height</span><strong>233.80 M</strong></div><div><span>Celestial sphere (trial)</span><strong>125.00 M</strong></div><div><span>Inclination</span><strong>22.50°</strong></div></div>
-<p class="small">M = one million yojanas. Outer enclosure shown as a provisional sphere of radius 250 M. The Lokāloka guide uses the 125 M reference in the translation of SB 5.20.38, not a determined mountain profile.</p>
+<section class="panel"><h2>Registered dimensions</h2><div class="ledger"><div><span>Bhūmaṇḍala radius</span><strong>248.30 M</strong></div><div><span>Seven oceans' outer edge</span><strong>25.35 M</strong></div><div><span>Lokāloka (reference)</span><strong>125.00 M</strong></div><div><span>Aloka-varṣa (displayed)</span><strong>125–248.3 M</strong></div><div><span>Mānasottara radius</span><strong>15.75 M</strong></div><div><span>Dhruva height</span><strong>3.80 M</strong></div><div><span>Satyaloka height</span><strong>233.80 M</strong></div><div><span>Celestial sphere (trial)</span><strong>125.00 M</strong></div><div><span>Inclination</span><strong>22.50°</strong></div></div>
+<p class="small">M = one million yojanas. The named islands and oceans retain their exact registered widths. The additional illuminated lands, including the golden land, are shown collectively from 25.35 M to Lokāloka; their internal divisions are not specified here. Beyond Lokāloka, the dark annulus represents Aloka-varṣa. See <a href="https://vedabase.io/en/library/sb/5/20/34/">SB 5.20.34</a>–<a href="https://vedabase.io/en/library/sb/5/20/38/">38</a> and <a href="https://vedabase.io/en/library/sb/5/20/42/">42</a>. The 125 M Lokāloka reference follows the translation of 5.20.38 and coincides with the trial celestial sphere's equator. The displayed Aloka-varṣa breadth is 123.3 M to preserve the adopted 248.3 M deck radius, rather than the nominal 125 M in the translation. No mountain width or height is inferred. The provisional outer enclosure remains a sphere of radius 250 M.</p>
 </section>
 <section class="panel"><h2>Spatial readings</h2>
 <div class="control"><label for="reading">Observer sightline source</label><select id="reading"><option value="trial" selected>Trial spatial positions</option><option value="sphere">Projected celestial sphere</option></select></div>
@@ -60,9 +60,10 @@ aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1
 <script src="kala-core.js"></script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), K=KalaCore, {T,D,Y}=K, C={shell:'#608d86',sphere:'#68aab6',deck:'#ad9262',ocean:'#347b83',land:'#c6a16a',ecliptic:'#e0c17e',lokaloka:'#dc946a',height:'#b6d3c8'};
-const RB=248.3, RC=125, RE=250, L0=15.75, eps=K.spec.inclination_deg*D, lat=K.spec.ujjain_latitude_deg*D;
+const $=id=>document.getElementById(id), K=KalaCore, {T,D,Y}=K, C={shell:'#608d86',sphere:'#68aab6',deck:'#ad9262',ocean:'#347b83',land:'#c6a16a',ecliptic:'#e0c17e',lokaloka:'#e6ae73',outerLand:'#a58d55',aloka:'#343540',alokaLabel:'#c3c1cf',height:'#b6d3c8'};
+const RB=248.3, RC=125, RL=125, RE=250, L0=15.75, eps=K.spec.inclination_deg*D, lat=K.spec.ujjain_latitude_deg*D;
 const edges=[.05,.15,.35,.55,.95,1.35,2.15,2.95,4.55,6.15,9.35,12.55,18.95,25.35];
+const R7=edges[edges.length-1], radialRegions=[[0,R7],[R7,RL],[RL,RB]];
 const heightLedger=[['Ananta',-.1],['Rāhu',.09],['Sun',.1],['Moon',.2],['Stars',.4],['Venus',.6],['Mercury',.8],['Mars',1],['Jupiter',1.2],['Saturn',1.4],['Saptarṣi',2.5],['Dhruva',3.8],['Maharloka',13.8],['Janaloka',33.8],['Tapoloka',113.8],['Satyaloka',233.8]];
 const axialLedger=heightLedger.filter(([,h])=>h>=3.8);
 const names=['Sun','Moon',...K.spec.planets.map(p=>p.name),'Rāhu','Ketu'], colors=['#ffd477','#dce8ec','#b6bfc0','#f1d497','#d77a55','#e2b78d','#e2c67e','#c4a1df','#c4a1df'];
@@ -101,7 +102,30 @@ function horizontal(x,O){const relative=sub(x,O),length=norm(relative);if(length
 function camera(p){const a=sub(p,target),right=[-Math.sin(yaw),Math.cos(yaw),0],top=[-Math.sin(pitch)*Math.cos(yaw),-Math.sin(pitch)*Math.sin(yaw),Math.cos(pitch)],look=[Math.cos(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch)];return [W/2+dot(a,right)*pxScale,H/2-dot(a,top)*pxScale,dot(a,look)]}
 function path(points,stroke,alpha=1,width=1,fill=null,dash=[]){if(points.length<2)return;ctx.save();ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.setLineDash(dash);ctx.beginPath();points.forEach((p,i)=>{const a=camera(p);if(i)ctx.lineTo(a[0],a[1]);else ctx.moveTo(a[0],a[1])});if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.stroke();ctx.restore()}
 function circle(radius,z=0,transform=x=>x){return Array.from({length:181},(_,i)=>transform([radius*Math.cos(T*i/180),radius*Math.sin(T*i/180),z]))}
-function band(inner,outer,color,alpha){if((outer-inner)*pxScale<.12)return;const a=circle(outer),b=circle(inner).reverse();path([...a,...b,a[0]],color,alpha,.6,color)}
+function band(inner,outer,color,alpha){
+ if((outer-inner)*pxScale<.12)return;
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();
+ for(const r of [outer,inner]){if(!r)continue;circle(r).forEach((p,i)=>{const a=camera(p);if(i)ctx.lineTo(a[0],a[1]);else ctx.moveTo(a[0],a[1])});ctx.closePath()}
+ ctx.fill('evenodd');ctx.restore()
+}
+function drawDeck(){
+ band(...radialRegions[2],C.aloka,.92);
+ band(...radialRegions[1],C.outerLand,.65);
+ // Keep all registered inner land/ocean boundaries at their original radii.
+ for(let i=edges.length-1;i>=0;i--)band(i?edges[i-1]:0,edges[i],i%2?C.ocean:C.land,.68);
+ for(const r of edges)if(r*pxScale>=1)path(circle(r),C.deck,.55,.7);
+ path(circle(RB),C.deck,.85,1.25);
+ path(circle(L0),C.ecliptic,.9,1.15);
+ label([0,-RB,0],'Bhūmaṇḍala · 248.3 M',C.deck,4);
+ label([0,-(RL+RB)/2,0],'Aloka-varṣa · unilluminated',C.alokaLabel,6);
+ label([0,-(R7+RL)/2,0],'Additional lands · illuminated',C.ecliptic,5);
+ label([0,-R7,0],'Seven oceans · 25.35 M',C.land,3);
+ label([0,L0,0],'Mānasottara · 15.75 M',C.ecliptic,2)
+}
+function drawLokaloka(){
+ path(circle(RL),C.lokaloka,.97,2.2);
+ label([RL,0,0],'Lokāloka · 125 M (reference)',C.lokaloka,7)
+}
 function sphere(radius,color,alpha){if(radius*pxScale>5*Math.hypot(W,H))return;const p=camera(zero),r=radius*pxScale;ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(p[0],p[1],r,0,T);ctx.stroke();ctx.restore();for(let k=0;k<3;k++)path(circle(radius,0,x=>rz(rx(x,Math.PI/2),k*Math.PI/3)),color,alpha*.37,.8, null,[3,5]);for(let z of [-.5,.5])path(circle(radius*Math.sqrt(1-z*z),radius*z),color,alpha*.3,.8)}
 function marker(p,color,r=3,filled=true){const [x,y]=camera(p);if(x<-10||x>W+10||y<-10||y>H+10)return;ctx.save();ctx.lineWidth=1.35;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,T);if(filled)ctx.fill();else ctx.stroke();ctx.restore()}
 let labels=[];
@@ -112,16 +136,8 @@ function drawSpace(d){
   labels=[];pxScale=Math.min(W,H)*.43/RE*zoom;
   const deck=$('deck').checked,sph=$('sphere').checked;
   if($('shell').checked){sphere(RE,C.shell,.63);label([0,0,RE],'Outer enclosure · 250 M',C.shell,2)}
-  if(deck){
-    if(RB*pxScale<4*Math.hypot(W,H)){path(circle(RB),C.deck,.6,1,'#264448');path(circle(RB),C.deck,.85,1.25);}
-    else{path(circle(RB),C.deck,.23,1,'#264448')}
-    // Exact center-out surfaces. Edge lines and bands may merge when smaller than a pixel.
-    for(let i=edges.length-1;i>=0;i--){band(i?edges[i-1]:0,edges[i],i%2?C.ocean:C.land,.43)}
-    for(const r of edges)if(r*pxScale>=1)path(circle(r),C.deck,.55,.7);
-    path(circle(15.75),C.ecliptic,.9,1.15);
-    label([0,-RB,0],'Bhūmaṇḍala · 248.3 M',C.deck,4);label([0,-25.35,0],'Seven oceans · 25.35 M',C.land,3);label([0,15.75,0],'Mānasottara · 15.75 M',C.ecliptic,2);
-  }
-  if($('lokaloka').checked){path(circle(RC),C.lokaloka,.95,1.7,null,[5,5]);label([RC,0,0],'Lokāloka reference · 125 M',C.lokaloka,5)}
+  if(deck)drawDeck();
+  if($('lokaloka').checked)drawLokaloka();
   if(sph){sphere(RC,C.sphere,.78);label([0,0,RC],'Celestial sphere · 125 M',C.sphere,4)}
   if($('ecliptic').checked){const ep=circle(RC,0,d.Q);if(RC*pxScale<4*Math.hypot(W,H))path(ep,C.ecliptic,.09,.7,'#b8a370');path(ep,C.ecliptic,.9,1.6);label(d.Q([0,RC,0]),'Ecliptic · 22.5°',C.ecliptic,4);const on=d.Q([0,0,RC]);path([zero,on],C.sphere,.7,1,null,[4,5]);marker(on,C.sphere,3);label(on,'Ecliptic pole',C.sphere,2)}
   if($('heights').checked){
@@ -155,8 +171,8 @@ function drawSpace(d){
 }
 function drawUpper(d){
  labels=[];pxScale=Math.min(W,H)*.43/RE*zoom;const h=upper();
- if($('deck').checked){path(circle(RB),C.deck,.5,1,'#264448');for(let i=edges.length-1;i>=0;i--)band(i?edges[i-1]:0,edges[i],i%2?C.ocean:C.land,.43);path(circle(15.75),C.ecliptic,.9,1.1);label([0,-RB,0],'Bhūmaṇḍala · 248.3 M',C.deck,4);label([0,-25.35,0],'Seven oceans · 25.35 M',C.land,3)}
- if($('lokaloka').checked){path(circle(RC),C.lokaloka,.95,1.7,null,[5,5]);label([RC,0,0],'Lokāloka guide',C.lokaloka,4)}
+ if($('deck').checked)drawDeck();
+ if($('lokaloka').checked)drawLokaloka();
  for(let i=0;i<names.length;i++){const p=upperPoint(sightPoint(d,i),h);if(!p)continue;marker(p,colors[i],4);label(p,names[i],colors[i],i===6?5:3)}
  marker(zero,C.height,3);label(zero,'Meru',C.height,5);drawLabels();tickScale()
 }
@@ -188,7 +204,7 @@ function drawSky(d){
 }
 function updateReadouts(d){
  const O=observerPoint(),sky=view==='sky',height=upper();$('counter').textContent=N.toFixed(3);if(document.activeElement!==$('day'))$('day').value=Number(N.toFixed(6));$('mainLink').href='index.html';$('skyLink').href='ujjain.html?day='+encodeURIComponent(N);
- const rows=names.map((s,i)=>{const tr=d.trial[i],h=horizontal(sightPoint(d,i),O),rho=tr?Math.hypot(tr[0],tr[1]):null,out=rho!==null&&rho>RC+.00001;
+ const rows=names.map((s,i)=>{const tr=d.trial[i],h=horizontal(sightPoint(d,i),O),rho=tr?Math.hypot(tr[0],tr[1]):null,out=rho!==null&&rho>RL+.00001;
  const u=height!==null?upperPoint(sightPoint(d,i),height):null;const value=height!==null?(u?Math.hypot(u[0],u[1]).toFixed(3)+' M':'no forward hit'):sky?(h?h.alt.toFixed(2)+'° alt · '+h.az.toFixed(1)+'° az':'undefined'):(rho===null?'direction only':rho.toFixed(3)+' M');
  return '<div class="bodyrow '+(out&&!sky&&height===null?'out':'')+'"><i style="--c:'+colors[i]+'"></i><span>'+s+'</span><strong>'+value+'</strong></div>'});
  $('readouts').innerHTML=rows.join('');
@@ -198,7 +214,7 @@ function updateReadouts(d){
  const p=d.p,k=Math.round(2*(p.l-p.solar)/T),x=(p.l-p.solar)/T-k/2,syzygy=Math.abs(x*360)<=.5,nd=Math.abs(mod(p.f/T-(1/K.F)/(1/K.L-1/K.Y)*x+.25,.5)-.25)*360,limit=K.spec.eclipse_gates_deg[mod(k,2)];
  const eclipse=syzygy?(mod(k,2)===0?'Solar':'Lunar')+' '+(nd<=limit?'eclipse candidate':'syzygy outside node gate'):'No mean syzygy';
  const sat=Math.hypot(d.trial[6][0],d.trial[6][1]);
- $('status').textContent=(height!==null?'Central projection onto the deck; bodies at or above the viewpoint have no forward intersection. ':sky?'Horizon coordinates from selected spatial reading. ':'Horizontal trial projection ρ, not orbital radius. ')+'Saturn '+(sat>RC?'beyond':'within')+' the 125 M radial guide. '+eclipse+'.';
+ $('status').textContent=(height!==null?'Central projection onto the deck; bodies at or above the viewpoint have no forward intersection. ':sky?'Horizon coordinates from selected spatial reading. ':'Horizontal trial projection ρ, not orbital radius. ')+'Saturn '+(sat>RL?'beyond':'within')+' the 125 M radial guide. '+eclipse+'.';
 }
 function render(){
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=rect.width;H=rect.height;if(!W||!H)return;

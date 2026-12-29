@@ -49,3 +49,9 @@ const axial=vm.runInContext(`(()=>{
 assert(axial.maxSphere<1e-10);assert(axial.maxRay<1e-10);console.log('Axial ray checks',axial);
 vm.runInContext("document.getElementById('axialRays').checked=true;setView('cosmos');render();setView('sky');render()",env);
 console.log('Axial overlay and displaced horizon render checks passed.');
+const radial=vm.runInContext('({edges:[...edges],regions:radialRegions.map(r=>[...r]),RL,RC,RB})',env);
+assert.deepEqual(JSON.parse(JSON.stringify(radial.edges)),[.05,.15,.35,.55,.95,1.35,2.15,2.95,4.55,6.15,9.35,12.55,18.95,25.35]);
+assert.deepEqual(JSON.parse(JSON.stringify(radial.regions)),[[0,25.35],[25.35,125],[125,248.3]]);
+assert.equal(radial.RL,radial.RC);
+assert.equal(radial.regions[2][1],radial.RB);
+console.log('Radial partition and unchanged ring widths verified',radial);
