@@ -15,12 +15,12 @@ aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1
 </style>
 </head>
 <body>
-<header><div><h1>True-scale cosmography</h1><p>Cosmic Clock of Kāla · V12 spatial companion</p></div><nav><a id="mainLink" href="index.html">Mechanical simulator ↗</a><a id="skyLink" href="ujjain.html">Directional sky ↗</a><a href="https://github.com/dharmavira/cosmic-clock-simulator">Source ↗</a></nav></header>
+<header><div><h1>True-scale cosmography</h1><p>Cosmic Clock of Kāla · v0.23 · V12 spatial companion</p></div><nav><a id="mainLink" href="index.html">Mechanical simulator ↗</a><a id="skyLink" href="ujjain.html">Directional sky ↗</a><a href="https://github.com/dharmavira/cosmic-clock-simulator">Source ↗</a></nav></header>
 <main>
 <div class="stage">
 <canvas id="scene" tabindex="0" aria-label="True-scale three-dimensional cosmography. Drag to orbit, scroll to zoom, Shift-drag to pan."></canvas>
 <div class="viewBar" aria-label="Camera presets">
-<button data-view="cosmos" aria-pressed="true">Entire cosmos</button><button data-view="sphere" aria-pressed="false">Celestial sphere</button><button data-view="rings" aria-pressed="false">Seven dvīpas</button><button data-view="heights" aria-pressed="false">Lower heights</button><button data-view="plan" aria-pressed="false">Plan</button><button data-view="section" aria-pressed="false">Elevation</button><span class="spacer"></span><button data-view="dhruva" aria-pressed="false">Dhruva view</button><button data-view="satyaloka" aria-pressed="false">Satyaloka view</button><button data-view="sky" aria-pressed="false">Ujjain sky</button></div>
+<button data-view="cosmos" aria-pressed="true">Entire cosmos</button><button data-view="sphere" aria-pressed="false">Celestial sphere</button><button data-view="construction" aria-pressed="false">Construction</button><button data-view="rings" aria-pressed="false">Seven dvīpas</button><button data-view="heights" aria-pressed="false">Lower heights</button><button data-view="plan" aria-pressed="false">Plan</button><button data-view="section" aria-pressed="false">Elevation</button><span class="spacer"></span><button data-view="dhruva" aria-pressed="false">Dhruva view</button><button data-view="satyaloka" aria-pressed="false">Satyaloka view</button><button data-view="sky" aria-pressed="false">Ujjain sky</button></div>
 <div class="hint" id="hint">Drag to orbit · scroll or pinch to zoom<br>Shift-drag to pan</div>
 <div class="sceneInfo"><strong id="sceneTitle">Entire cosmos</strong><p id="sceneNote">One linear scale in all three dimensions. Zoom to inspect the lower hierarchy.</p></div>
 <div class="scale" id="scaleBar"><div id="scaleText"></div><div class="scaleLine" id="scaleLine"></div></div>
@@ -32,13 +32,16 @@ aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1
 <div class="control"><label for="speed">Playback rate</label><select id="speed"><option value="0.0416666666667" selected>1 hour / second</option><option value="1">1 day / second</option><option value="10">10 days / second</option><option value="365.25636">1 year / second</option></select></div>
 <div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div>
 </section>
-<section class="panel"><h2>Geometry layers</h2><div class="checks">
+<section class="panel"><h2>Spatial construction</h2>
+<div class="control"><label for="realization">Spatial realization</label><select id="realization"><option value="compact" selected>Mānasottara-normalized construction</option><option value="full">Full displacement (v0.22 comparison)</option></select></div>
+<p class="small" id="realizationNote">One common mechanical envelope, 15.75 M yojanas. All five planets retain their V12 angular motions.</p>
+<h2 style="margin-top:14px">Geometry layers</h2><div class="checks">
 <label><input type="checkbox" id="shell" checked> Enclosure</label><label><input type="checkbox" id="sphere" checked> Celestial sphere</label>
 <label><input type="checkbox" id="deck" checked> Bhūmaṇḍala</label><label><input type="checkbox" id="ecliptic" checked> Ecliptic disk</label>
 <label><input type="checkbox" id="heights" checked> Height ledger</label><label><input type="checkbox" id="lokaloka" checked> Lokāloka boundary</label>
-<label><input type="checkbox" id="projected" checked> Sky projection</label><label><input type="checkbox" id="trial" checked> Trial positions</label>
+<label><input type="checkbox" id="projected" checked> Sky projection</label><label><input type="checkbox" id="trial" checked> Spatial positions</label>
 <label><input type="checkbox" id="rays"> Sightlines</label><label><input type="checkbox" id="labels" checked> Labels</label>
-<label><input type="checkbox" id="axialRays"> Axial sightlines</label>
+<label><input type="checkbox" id="axialRays"> Axial sightlines</label><label><input type="checkbox" id="transfers" checked> Height transfers</label>
 </div><div class="control"><label for="zoom">Camera zoom (linear dimensions unchanged)</label><input id="zoom" type="range" min="-0.3" max="3" step="0.01" value="0"></div>
 <div class="row"><button id="zoomOut">− Zoom</button><button id="zoomIn">+ Zoom</button></div>
 <p class="small">Markers, strokes and lettering are screen-sized for legibility. They are not physical object diameters.</p></section>
@@ -46,13 +49,13 @@ aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1
 <p class="small">M = one million yojanas. The named islands and oceans retain their exact registered widths. The additional illuminated lands, including the golden land, are shown collectively from 25.35 M to Lokāloka; their internal divisions are not specified here. Beyond Lokāloka, the dark annulus represents Aloka-varṣa. See <a href="https://vedabase.io/en/library/sb/5/20/34/">SB 5.20.34</a>–<a href="https://vedabase.io/en/library/sb/5/20/38/">38</a> and <a href="https://vedabase.io/en/library/sb/5/20/42/">42</a>. The 125 M Lokāloka reference follows the translation of 5.20.38 and coincides with the trial celestial sphere's equator. The displayed Aloka-varṣa breadth is 123.3 M to preserve the adopted 248.3 M deck radius, rather than the nominal 125 M in the translation. No mountain width or height is inferred. The provisional outer enclosure remains a sphere of radius 250 M.</p>
 </section>
 <section class="panel"><h2>Spatial readings</h2>
-<div class="control"><label for="reading">Observer sightline source</label><select id="reading"><option value="trial" selected>Trial spatial positions</option><option value="sphere">Projected celestial sphere</option></select></div>
+<div class="control"><label for="reading">Observer sightline source</label><select id="reading"><option value="trial" selected>Selected spatial positions</option><option value="sphere">Projected celestial sphere</option></select></div>
 <div class="control"><label for="offset">Observer displacement along local zenith (M yojanas)</label><input id="offset" type="number" min="0" max="3" step="0.0001" value="0"></div>
 <p class="small">Ujjain latitude sets the horizon at 23.18° N. Zero displacement is the central-reference approximation; a nonzero value is an explicitly experimental offset, not a textual location of Ujjain.</p>
 <div class="result" id="readouts"></div><div class="status" id="status"></div>
 <details open><summary>Dhruva and higher lokas</summary><p id="axialSummary" class="small"></p><div class="ledger" id="axialReadouts"></div><p class="small">These are sightlines to registered axial points, not separate luminous objects or a prediction of occultation. Enable Axial sightlines to examine the projected directions.</p></details>
 </section>
-<section class="panel"><h2>Interpretation</h2><details open><summary>What is to scale?</summary><p>The adopted Bhūmaṇḍala widths and vertical registrations share one linear yojana coordinate. The upper levels are marked on the Dhruva axis, with no invented orbital radii. For the central observer all five axial registrations from Dhruva through Satyaloka project to the same direction; higher lokas are not rendered as orbiting bodies. The 125 M celestial sphere, its ecliptic great circle, and the distinct 250 M enclosure are provisional construction geometry.</p><p>The faint dashed and hollow markers show the <strong>trial spatial generator</strong>: the solar distance is normalized to 15.75 M and each planetary position uses the corresponding full vector magnitude. Filled markers show the same directions projected onto the celestial sphere. They are deliberately not clipped at Lokāloka. Lunar and nodal distances are not calibrated, so their marks are directional only.</p><p>Fixed textual heights are structural registrations, not instantaneous planetary elevations. The moving positions are not asserted to satisfy both sets of distances simultaneously.</p></details>
+<section class="panel"><h2>Interpretation</h2><details open><summary>What is to scale?</summary><p>The adopted Bhūmaṇḍala widths and vertical registrations share one linear yojana coordinate. The upper levels are marked on the Dhruva axis, with no invented orbital radii. For the central observer all five axial registrations from Dhruva through Satyaloka project to the same direction; higher lokas are not rendered as orbiting bodies. The 125 M celestial sphere, its ecliptic great circle, and the distinct 250 M enclosure are provisional construction geometry.</p><p>The default <strong>Mānasottara-normalized construction</strong> uses the Chapter 19 common-envelope normalization at 15.75 M. Each horizontal pin lies at its registered height; the colored vertical connector transfers it onto the inclined plane at the same horizontal radius. Hollow markers are the inclined outputs; filled markers on the celestial sphere are their central angular readings. The 3-D output is bounded by 15.75 sec(22.5°) M. The alternative full-displacement view retains v0.22, including its unbounded trial Saturn locus. Neither is a determination of actual planetary distances. The Moon and nodes remain directional only.</p><p>Fixed textual heights are structural registrations, not instantaneous planetary elevations. Vertical connectors represent displacement constraints, not completed rigid hardware. This construction convention changes the spatial embedding but not the frozen phase equations. Zero-displacement Ujjain directions are identical in both realizations; a displaced observer can show different experimental parallax. The screen is an angular display, not a physical shadow or occultation model.</p></details>
 <details><summary>What is unchanged?</summary><p>All longitudes, the tilted daily carrier, the Moon's inclination, the nodes and the eclipse gate use the shared, frozen <code>kala-core.js</code>. There is no precession input and no new planetary latitude correction. Directions are evaluated from the spatial points and chosen observer location. Eclipse indications are mean-phase candidates, not shadow or local visibility predictions. No historical epoch or stellar catalogue is introduced in this view. Dhruva and Satyaloka views use the finite central projection onto the horizontal deck; the projection is undefined as a forward ray for points at or above the viewpoint.</p></details>
 </section>
 </aside>
@@ -66,6 +69,7 @@ const edges=[.05,.15,.35,.55,.95,1.35,2.15,2.95,4.55,6.15,9.35,12.55,18.95,25.35
 const R7=edges[edges.length-1], radialRegions=[[0,R7],[R7,RL],[RL,RB]];
 const heightLedger=[['Ananta',-.1],['Rāhu',.09],['Sun',.1],['Moon',.2],['Stars',.4],['Venus',.6],['Mercury',.8],['Mars',1],['Jupiter',1.2],['Saturn',1.4],['Saptarṣi',2.5],['Dhruva',3.8],['Maharloka',13.8],['Janaloka',33.8],['Tapoloka',113.8],['Satyaloka',233.8]];
 const axialLedger=heightLedger.filter(([,h])=>h>=3.8);
+const registrationHeights=[.1,null,.8,.6,1,1.2,1.4,null,null];
 const names=['Sun','Moon',...K.spec.planets.map(p=>p.name),'Rāhu','Ketu'], colors=['#ffd477','#dce8ec','#b6bfc0','#f1d497','#d77a55','#e2b78d','#e2c67e','#c4a1df','#c4a1df'];
 const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/norm(a)),v=a=>[Math.cos(a),Math.sin(a),0],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mod=(x,m)=>((x%m)+m)%m;
 const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)],rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
@@ -73,16 +77,23 @@ const zhat=[0,0,1],zero=[0,0,0],up=[Math.cos(lat),0,Math.sin(lat)],east=[0,1,0],
 const q=new URLSearchParams(location.search), initial=Number(q.get('day')||0);
 let N=Number.isFinite(initial)?initial:0,playing=false,last=0,dirty=true,view='cosmos',yaw=-.95,pitch=.30,zoom=1,target=[0,0,0],data=null,pxScale=1,W=0,H=0;
 if(['H0','H1','H0-R','H1-R'].includes(q.get('model')))$('model').value=q.get('model');
-const preset={cosmos:[1,-.95,.30,[0,0,0]],sphere:[2,-.95,.30,[0,0,0]],rings:[9.2,-.95,.48,[0,0,0]],heights:[85,-.95,.12,[0,0,1.85]],plan:[1,0,Math.PI/2,[0,0,0]],section:[1,Math.PI/2,0,[0,0,0]],dhruva:[1,0,Math.PI/2,[0,0,0]],satyaloka:[1,0,Math.PI/2,[0,0,0]]};
-const titles={cosmos:'Entire cosmos',sphere:'Celestial sphere',rings:'Seven dvīpas and oceans',heights:'Lower vertical hierarchy',plan:'Bhūmaṇḍala · plan',section:'Meridional elevation',dhruva:'Dhruva · central projection',satyaloka:'Satyaloka · central projection',sky:'Ujjain · local sky'};
+if(['compact','full'].includes(q.get('realization')))$('realization').value=q.get('realization');
+const preset={cosmos:[1,-.95,.30,[0,0,0]],sphere:[2,-.95,.30,[0,0,0]],construction:[11,-.95,.35,[0,0,0]],rings:[9.2,-.95,.48,[0,0,0]],heights:[85,-.95,.12,[0,0,1.85]],plan:[1,0,Math.PI/2,[0,0,0]],section:[1,Math.PI/2,0,[0,0,0]],dhruva:[1,0,Math.PI/2,[0,0,0]],satyaloka:[1,0,Math.PI/2,[0,0,0]]};
+const titles={cosmos:'Entire cosmos',sphere:'Celestial sphere',construction:'Mānasottara · spatial construction',rings:'Seven dvīpas and oceans',heights:'Lower vertical hierarchy',plan:'Bhūmaṇḍala · plan',section:'Meridional elevation',dhruva:'Dhruva · central projection',satyaloka:'Satyaloka · central projection',sky:'Ujjain · local sky'};
 const ctx=$('scene').getContext('2d'),canvas=$('scene'); if(!ctx)throw Error('Canvas rendering unavailable');
-function state(n,model){
+function state(n,model,realization='full'){
   const o=K.observer(n,null,model),p=K.phases(n,model);
   const Q=x=>rz(rx(x,eps),p.chi);
   const node=Q(v(p.node)),directions=[...o.p.map(unit),unit(node),mul(unit(node),-1)];
   const distances=[L0,null,...K.spec.planets.map(k=>{const {r,nu}=K.params(k,model),delta=T*(nu-1)*n/Y;return L0*Math.hypot(r*Math.cos(delta)-1,r*Math.sin(delta));}),null,null];
-  const projected=directions.map(x=>mul(x,RC)),trial=directions.map((x,i)=>distances[i]===null?null:mul(x,distances[i]));
-  return {o,p,Q,directions,distances,projected,trial};
+  const compact=realization==='compact';
+  const radii=distances.map((a,i)=>a===null?null:compact&&i>=2&&i<=6?a/(1+K.params(K.spec.planets[i-2],model).r):a);
+  // Compact: radii are cylindrical; positive ray scaling preserves the frozen sky.
+  // Full: preserve the v0.22 Euclidean-distance convention without modification.
+  const projected=directions.map(x=>mul(x,RC)),trial=directions.map((x,i)=>radii[i]===null?null:mul(x,compact?radii[i]/Math.hypot(x[0],x[1]):radii[i]));
+  const registered=trial.map((a,i)=>compact&&a!==null?[a[0],a[1],registrationHeights[i]]:null);
+  const strokes=registered.map((a,i)=>a===null?null:trial[i][2]-a[2]);
+  return {o,p,Q,directions,distances,projected,trial,registered,strokes,compact,radii};
 }
 function observerPoint(){return mul(up,clamp(Number($('offset').value)||0,0,3))}
 // Geometric ray intersections only; no new rates, offsets or distance fits.
@@ -156,6 +167,18 @@ function drawSpace(d){
       path([O,end],C.height,.55,1,null,[4,4]);marker(a.screen,C.height,4,false);label(a.screen,a.name+' · ray',C.height,5)
     }
   }
+  if(d.compact&&$('trial').checked&&$('transfers').checked){
+    // The registered circular solar track and fixed-level translating pins.
+    path(circle(L0,registrationHeights[0]),C.ecliptic,.9,1.4,null,[4,3]);
+    if(view==='construction')label([0,-L0,registrationHeights[0]],'Solar track · 15.75 M',C.ecliptic,7);
+    for(let i=0;i<names.length;i++){
+      const a=d.registered[i],b=d.trial[i];if(!a)continue;
+      path([[0,0,a[2]],a],colors[i],.50,1,null,[3,3]);
+      path([a,b],colors[i],.90,1.9);
+      marker(a,colors[i],3.0,true);
+      if(view==='construction'||zoom>7) label(a,names[i]+' · H '+a[2].toFixed(2)+' M',colors[i],4);
+    }
+  }
   // Trial positions and celestial screen use identical directions. A body outside the
   // provisional screen is not clipped; the screen is not a fitted outer orbit.
   for(let i=0;i<names.length;i++){
@@ -163,7 +186,7 @@ function drawSpace(d){
     if($('rays').checked&&( $('projected').checked||$('trial').checked&&trial))path([O,sightPoint(d,i)],colors[i],.32,.8,null,[3,5]);
     if($('trial').checked&&trial){
       if($('projected').checked)path([trial,p],colors[i],.34,1,null,[3,5]);marker(trial,colors[i],4.6,false);
-      label(trial,names[i]+' · trial',colors[i],i===6?5:1)
+      label(trial,names[i]+(d.compact?' · output':' · trial'),colors[i],d.compact&&view==='construction'?5:i===6?5:1)
     }
     if($('projected').checked){marker(p,colors[i],i===0?5:3.7);label(p,names[i],colors[i],i===0?5:3)}
   }
@@ -200,13 +223,13 @@ function drawSky(d){
  const placed=[];
  for(let i=0;i<names.length;i++){const h=horizontal(sightPoint(d,i),O);if(!h||h.alt<0)continue;const p=skyProject(h.dir);ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(p.x,p.y,i===0?7:i===1?5:3.7,0,T);ctx.fill();if($('labels').checked){let yy=p.y-10;while(placed.some(k=>Math.abs(k.x-p.x)<52&&Math.abs(k.y-yy)<14))yy+=14;placed.push({x:p.x,y:yy});ctx.fillStyle=colors[i];ctx.fillText(names[i],p.x,yy)}}
  ctx.restore();ctx.save();ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#d6dfd7';for(const [s,x,y] of [['N',A,B-R-8],['S',A,B+R+17],['E',A+R+13,B+4],['W',A-R-13,B+4]])ctx.fillText(s,x,y);ctx.restore();
- $('sceneNote').textContent=(daylight?'Daylight · Sun above horizon':'Night · Sun below horizon')+' · positions read from the selected spatial points. No physical occultation mask.';
+ $('sceneNote').textContent=(daylight?'Daylight · Sun above horizon':'Night · Sun below horizon')+' · '+(norm(O)<1e-12?'V12 central directional sky, identical for both realizations.':'Experimental finite parallax.');
 }
 function updateReadouts(d){
  const O=observerPoint(),sky=view==='sky',height=upper();$('counter').textContent=N.toFixed(3);if(document.activeElement!==$('day'))$('day').value=Number(N.toFixed(6));$('mainLink').href='index.html';$('skyLink').href='ujjain.html?day='+encodeURIComponent(N);
  const rows=names.map((s,i)=>{const tr=d.trial[i],h=horizontal(sightPoint(d,i),O),rho=tr?Math.hypot(tr[0],tr[1]):null,out=rho!==null&&rho>RL+.00001;
  const u=height!==null?upperPoint(sightPoint(d,i),height):null;const value=height!==null?(u?Math.hypot(u[0],u[1]).toFixed(3)+' M':'no forward hit'):sky?(h?h.alt.toFixed(2)+'° alt · '+h.az.toFixed(1)+'° az':'undefined'):(rho===null?'direction only':rho.toFixed(3)+' M');
- return '<div class="bodyrow '+(out&&!sky&&height===null?'out':'')+'"><i style="--c:'+colors[i]+'"></i><span>'+s+'</span><strong>'+value+'</strong></div>'});
+ return '<div class="bodyrow '+(out&&!sky&&height===null?'out':'')+'"><i style="--c:'+colors[i]+'"></i><span>'+s+'</span><strong>'+value+'</strong></div>'+(!sky&&height===null&&d.compact&&d.registered[i]?'<div class="small" style="margin:-2px 0 2px 16px">H '+d.registered[i][2].toFixed(2)+' M · Δz '+(d.strokes[i]>=0?'+':'')+d.strokes[i].toFixed(3)+' M</div>':'')});
  $('readouts').innerHTML=rows.join('');
  const axial=axialReadings(O),central=norm(O)<1e-12;
  $('axialSummary').textContent=central?'Central observer: Dhruva, Maharloka, Janaloka, Tapoloka and Satyaloka share a single line of sight. Their angular separation is zero.':'Experimental displaced observer: finite axial sightlines separate by parallax. Angles below are relative to the finite Dhruva direction.';
@@ -214,20 +237,21 @@ function updateReadouts(d){
  const p=d.p,k=Math.round(2*(p.l-p.solar)/T),x=(p.l-p.solar)/T-k/2,syzygy=Math.abs(x*360)<=.5,nd=Math.abs(mod(p.f/T-(1/K.F)/(1/K.L-1/K.Y)*x+.25,.5)-.25)*360,limit=K.spec.eclipse_gates_deg[mod(k,2)];
  const eclipse=syzygy?(mod(k,2)===0?'Solar':'Lunar')+' '+(nd<=limit?'eclipse candidate':'syzygy outside node gate'):'No mean syzygy';
  const sat=Math.hypot(d.trial[6][0],d.trial[6][1]);
- $('status').textContent=(height!==null?'Central projection onto the deck; bodies at or above the viewpoint have no forward intersection. ':sky?'Horizon coordinates from selected spatial reading. ':'Horizontal trial projection ρ, not orbital radius. ')+'Saturn '+(sat>RL?'beyond':'within')+' the 125 M radial guide. '+eclipse+'.';
+ $('realizationNote').textContent=d.compact?'One mechanical envelope: 15.75 M. Height transfers have fixed input levels and variable inclined outputs.':'Original full spatial generator (v0.22); solar distance 15.75 M. Trial bodies may lie beyond Lokāloka.';
+ $('status').textContent=(height!==null?'Central projection onto the deck; bodies at or above the viewpoint have no forward intersection. ':sky?'Horizon coordinates from selected spatial reading. ':(d.compact?'Horizontal linkage radius ρ; H is the fixed input height. ':'Horizontal trial projection ρ, not orbital radius. '))+'Saturn '+(sat>RL?'beyond':'within')+' the 125 M radial guide. '+eclipse+'.';
 }
 function render(){
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=rect.width;H=rect.height;if(!W||!H)return;
  if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);
  const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#203637');g.addColorStop(1,'#10191e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- data=state(N,$('model').value);if(view==='sky')drawSky(data);else if(upper()!==null)drawUpper(data);else drawSpace(data);updateReadouts(data);
+ data=state(N,$('model').value,$('realization').value==='full'?'full':'compact');if(view==='sky')drawSky(data);else if(upper()!==null)drawUpper(data);else drawSpace(data);updateReadouts(data);
 }
-function setView(vw){view=vw;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===vw));$('sceneTitle').textContent=titles[vw];$('hint').hidden=vw==='sky';if(vw!=='sky'){[zoom,yaw,pitch,target]=preset[vw];target=[...target];$('zoom').value=Math.log10(zoom);$('sceneNote').textContent=upper()!==null?'Finite central projection from '+upper()+' M onto Bhūmaṇḍala; no forward hit when z ≥ viewpoint height.':vw==='heights'?'Registered heights on one linear axis; no invented celestial radii.':'One linear scale in all three dimensions. Zoom to inspect the lower hierarchy.'}dirty=true}
+function setView(vw){view=vw;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===vw));$('sceneTitle').textContent=titles[vw];$('hint').hidden=vw==='sky';if(vw!=='sky'){[zoom,yaw,pitch,target]=preset[vw];target=[...target];$('zoom').value=Math.log10(zoom);$('sceneNote').textContent=upper()!==null?'Finite central projection from '+upper()+' M onto Bhūmaṇḍala; no forward hit when z ≥ viewpoint height.':vw==='heights'?'Registered heights on one linear axis; no invented celestial radii.':vw==='construction'?'Solid dots: registered heights · hollow dots: inclined outputs · colored vertical lines: transfers.':'One linear scale in all three dimensions. Zoom to inspect the lower hierarchy.'}dirty=true}
 function setTime(n){if(Number.isFinite(n)){N=n;dirty=true}}
 function setZoom(z){zoom=clamp(z,.5,1000);$('zoom').value=Math.log10(zoom);dirty=true}
 for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view);
 $('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';$('play').setAttribute('aria-pressed',String(playing))};$('back').onclick=()=>setTime(N-1);$('next').onclick=()=>setTime(N+1);$('day').onchange=e=>setTime(Number(e.target.value));$('zoom').oninput=e=>setZoom(10**Number(e.target.value));$('zoomIn').onclick=()=>setZoom(zoom*1.5);$('zoomOut').onclick=()=>setZoom(zoom/1.5);
-for(const id of ['model','shell','sphere','deck','ecliptic','heights','lokaloka','projected','trial','rays','axialRays','labels','reading','offset'])$(id).addEventListener('input',()=>dirty=true);
+for(const id of ['model','realization','shell','sphere','deck','ecliptic','heights','lokaloka','projected','trial','rays','axialRays','transfers','labels','reading','offset'])$(id).addEventListener('input',()=>dirty=true);
 canvas.addEventListener('wheel',e=>{if(view==='sky')return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0017))},{passive:false});
 let pointers=new Map(),lastPinch=0;
 canvas.addEventListener('pointerdown',e=>{if(view==='sky')return;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()];lastPinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
