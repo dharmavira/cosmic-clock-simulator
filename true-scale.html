@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>True-scale cosmography · Cosmic Clock of Kāla</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#10191b;--panel:#142224;--line:#34494a;--text:#eee9dc;--muted:#a5b8b3;--gold:#e1bd79;--teal:#9bd0c6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}a{color:var(--gold);text-underline-offset:3px}button,input,select{font:inherit;color:inherit}button,select,input[type=number]{background:#1c2e30;border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}button{cursor:pointer}button:hover,select:hover{border-color:var(--teal)}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button[aria-pressed=true]{background:#304842;border-color:#8fbcb0;color:#f5eee0}input[type=range]{width:100%;accent-color:var(--gold)}input[type=checkbox]{accent-color:var(--gold)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 24px;border-bottom:1px solid var(--line);background:#121e20}h1{font:400 clamp(25px,3vw,33px) Georgia,serif;margin:0;color:#f4e6c7}header p{font-size:12px;color:var(--muted);margin:4px 0 0}nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}nav a{text-decoration:none}nav a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:calc(100dvh - 82px);min-height:520px}.stage{position:relative;overflow:hidden;min-height:0;background:#101c20}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.viewBar{position:absolute;left:18px;top:17px;right:17px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;pointer-events:none}.viewBar button,.viewBar a{pointer-events:auto;font-size:12px;white-space:nowrap;background:#15262be8}.viewBar button[aria-pressed=true]{background:#304842}.viewBar .spacer{flex:1}.sceneInfo{position:absolute;left:22px;bottom:24px;max-width:75%;pointer-events:none}.sceneInfo strong{font:400 22px Georgia,serif;color:#f0ddaf}.sceneInfo p{font-size:12px;color:var(--muted);margin:5px 0 0}.scale{position:absolute;right:22px;bottom:21px;text-align:center;color:#d0d9cc;font-size:11px;pointer-events:none}.scaleLine{border:1px solid #c0d1c8;border-top:0;height:6px;margin:4px auto}.hint{position:absolute;right:22px;top:62px;pointer-events:none;font-size:11px;color:var(--muted);text-align:right}
+aside{overflow:auto;background:var(--panel);padding:18px 17px 24px;border-left:1px solid var(--line)}section.panel+section.panel{border-top:1px solid var(--line);padding-top:15px;margin-top:16px}.panel h2{font-size:12px;letter-spacing:.095em;text-transform:uppercase;font-weight:600;color:var(--teal);margin:0 0 11px}.control{display:grid;gap:6px;margin:10px 0}.control label{font-size:12px;color:var(--muted)}.control select,.control input[type=number]{width:100%}.row{display:flex;align-items:center;gap:6px}.row>*{flex:1}.row button{font-size:13px}.counter{font:400 31px Georgia,serif;font-variant-numeric:tabular-nums;color:var(--gold)}.small{color:var(--muted);font-size:11px;line-height:1.5;margin:7px 0}.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px 4px;font-size:12px}.checks label{display:flex;align-items:center;gap:5px}.ledger{display:grid;gap:5px;font-size:12px}.ledger div{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--muted)}.ledger strong{font-weight:500;color:#e7dfcf;font-variant-numeric:tabular-nums}.warn{color:#efb78d}.status{border-left:2px solid #b58e59;padding-left:9px;color:#e5caa3;font-size:12px;line-height:1.5;margin:9px 0}.result{display:grid;gap:6px;font-size:12px}.bodyrow{display:grid;grid-template-columns:9px 1fr auto;gap:7px;align-items:center;color:var(--muted)}.bodyrow i{width:7px;height:7px;border-radius:50%;background:var(--c)}.bodyrow strong{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}.bodyrow.out strong{color:#ffc7a1}details{font-size:12px;color:var(--muted);line-height:1.5}summary{color:var(--teal);cursor:pointer}details p{margin:8px 0}code{color:#dfd0b0}
+@media(max-width:900px){header{align-items:flex-start;flex-direction:column;padding:13px 16px;gap:8px}main{display:flex;flex-direction:column;height:auto;min-height:0}.stage{height: min(70dvh,680px);min-height:400px}aside{overflow:visible;border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel+section.panel{margin-top:0!important;padding-top:0!important;border:0!important}.viewBar{left:10px;right:10px;top:10px}.viewBar button{padding:7px 9px;font-size:11px}.hint{top:80px;right:12px}.sceneInfo{left:12px;bottom:16px}.sceneInfo strong{font-size:17px}.scale{right:12px;bottom:16px}}
+@media(max-width:560px){aside{display:block}.panel+section.panel{margin-top:18px!important;padding-top:15px!important;border-top:1px solid var(--line)!important}.stage{height:60dvh;min-height:410px}.sceneInfo{max-width:60%}.hint{display:none}.sceneInfo p{font-size:10px}.viewBar .spacer{display:none}}
+</style>
+</head>
+<body>
+<header><div><h1>True-scale cosmography</h1><p>Cosmic Clock of Kāla · V12 spatial companion</p></div><nav><a id="mainLink" href="index.html">Mechanical simulator ↗</a><a id="skyLink" href="ujjain.html">Directional sky ↗</a><a href="https://github.com/dharmavira/cosmic-clock-simulator">Source ↗</a></nav></header>
+<main>
+<div class="stage">
+<canvas id="scene" tabindex="0" aria-label="True-scale three-dimensional cosmography. Drag to orbit, scroll to zoom, Shift-drag to pan."></canvas>
+<div class="viewBar" aria-label="Camera presets">
+<button data-view="cosmos" aria-pressed="true">Entire cosmos</button><button data-view="sphere" aria-pressed="false">Celestial sphere</button><button data-view="rings" aria-pressed="false">Seven dvīpas</button><button data-view="heights" aria-pressed="false">Lower heights</button><button data-view="plan" aria-pressed="false">Plan</button><button data-view="section" aria-pressed="false">Elevation</button><span class="spacer"></span><button data-view="dhruva" aria-pressed="false">Dhruva view</button><button data-view="satyaloka" aria-pressed="false">Satyaloka view</button><button data-view="sky" aria-pressed="false">Ujjain sky</button></div>
+<div class="hint" id="hint">Drag to orbit · scroll or pinch to zoom<br>Shift-drag to pan</div>
+<div class="sceneInfo"><strong id="sceneTitle">Entire cosmos</strong><p id="sceneNote">One linear scale in all three dimensions. Zoom to inspect the lower hierarchy.</p></div>
+<div class="scale" id="scaleBar"><div id="scaleText"></div><div class="scaleLine" id="scaleLine"></div></div>
+</div>
+<aside aria-label="Spatial and time controls">
+<section class="panel"><h2>Kāla · common time input</h2><div class="counter" id="counter">0.00</div><p class="small">Model days · one day per handwheel revolution</p>
+<div class="row"><button id="back">−1 day</button><button id="play" aria-pressed="false">▶ Play</button><button id="next">+1 day</button></div>
+<div class="control"><label for="day">Elapsed model day</label><input type="number" id="day" step="any" value="0"></div>
+<div class="control"><label for="speed">Playback rate</label><select id="speed"><option value="0.0416666666667" selected>1 hour / second</option><option value="1">1 day / second</option><option value="10">10 days / second</option><option value="365.25636">1 year / second</option></select></div>
+<div class="control"><label for="model">Mathematical variant</label><select id="model"><option>H0</option><option>H1</option><option>H0-R</option><option selected>H1-R</option></select></div>
+</section>
+<section class="panel"><h2>Geometry layers</h2><div class="checks">
+<label><input type="checkbox" id="shell" checked> Enclosure</label><label><input type="checkbox" id="sphere" checked> Celestial sphere</label>
+<label><input type="checkbox" id="deck" checked> Bhūmaṇḍala</label><label><input type="checkbox" id="ecliptic" checked> Ecliptic disk</label>
+<label><input type="checkbox" id="heights" checked> Height ledger</label><label><input type="checkbox" id="lokaloka" checked> Lokāloka guide</label>
+<label><input type="checkbox" id="projected" checked> Sky projection</label><label><input type="checkbox" id="trial" checked> Trial positions</label>
+<label><input type="checkbox" id="rays"> Sightlines</label><label><input type="checkbox" id="labels" checked> Labels</label>
+</div><div class="control"><label for="zoom">Camera zoom (linear dimensions unchanged)</label><input id="zoom" type="range" min="-0.3" max="3" step="0.01" value="0"></div>
+<div class="row"><button id="zoomOut">− Zoom</button><button id="zoomIn">+ Zoom</button></div>
+<p class="small">Markers, strokes and lettering are screen-sized for legibility. They are not physical object diameters.</p></section>
+<section class="panel"><h2>Registered dimensions</h2><div class="ledger"><div><span>Bhūmaṇḍala radius</span><strong>248.30 M</strong></div><div><span>Seven oceans' outer edge</span><strong>25.35 M</strong></div><div><span>Mānasottara radius</span><strong>15.75 M</strong></div><div><span>Dhruva height</span><strong>3.80 M</strong></div><div><span>Satyaloka height</span><strong>233.80 M</strong></div><div><span>Celestial sphere (trial)</span><strong>125.00 M</strong></div><div><span>Inclination</span><strong>22.50°</strong></div></div>
+<p class="small">M = one million yojanas. Outer enclosure shown as a provisional sphere of radius 250 M. The Lokāloka guide uses the 125 M reference in the translation of SB 5.20.38, not a determined mountain profile.</p>
+</section>
+<section class="panel"><h2>Spatial readings</h2>
+<div class="control"><label for="reading">Observer sightline source</label><select id="reading"><option value="trial" selected>Trial spatial positions</option><option value="sphere">Projected celestial sphere</option></select></div>
+<div class="control"><label for="offset">Observer displacement along local zenith (M yojanas)</label><input id="offset" type="number" min="0" max="3" step="0.0001" value="0"></div>
+<p class="small">Ujjain latitude sets the horizon at 23.18° N. Zero displacement is the central-reference approximation; a nonzero value is an explicitly experimental offset, not a textual location of Ujjain.</p>
+<div class="result" id="readouts"></div><div class="status" id="status"></div>
+</section>
+<section class="panel"><h2>Interpretation</h2><details open><summary>What is to scale?</summary><p>The adopted Bhūmaṇḍala widths and vertical registrations share one linear yojana coordinate. The upper levels are marked on the axis, with no invented orbital radii. The 125 M celestial sphere, its ecliptic great circle, and the distinct 250 M enclosure are provisional construction geometry.</p><p>The faint dashed and hollow markers show the <strong>trial spatial generator</strong>: the solar distance is normalized to 15.75 M and each planetary position uses the corresponding full vector magnitude. Filled markers show the same directions projected onto the celestial sphere. They are deliberately not clipped at Lokāloka. Lunar and nodal distances are not calibrated, so their marks are directional only.</p><p>Fixed textual heights are structural registrations, not instantaneous planetary elevations. The moving positions are not asserted to satisfy both sets of distances simultaneously.</p></details>
+<details><summary>What is unchanged?</summary><p>All longitudes, the tilted daily carrier, the Moon's inclination, the nodes and the eclipse gate use the shared, frozen <code>kala-core.js</code>. There is no precession input and no new planetary latitude correction. Directions are evaluated from the spatial points and chosen observer location. Eclipse indications are mean-phase candidates, not shadow or local visibility predictions. No historical epoch or stellar catalogue is introduced in this view. Dhruva and Satyaloka views use the finite central projection onto the horizontal deck; the projection is undefined as a forward ray for points at or above the viewpoint.</p></details>
+</section>
+</aside>
+</main>
+<script src="kala-core.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), K=KalaCore, {T,D,Y}=K, C={shell:'#608d86',sphere:'#68aab6',deck:'#ad9262',ocean:'#347b83',land:'#c6a16a',ecliptic:'#e0c17e',lokaloka:'#dc946a',height:'#b6d3c8'};
+const RB=248.3, RC=125, RE=250, L0=15.75, eps=K.spec.inclination_deg*D, lat=K.spec.ujjain_latitude_deg*D;
+const edges=[.05,.15,.35,.55,.95,1.35,2.15,2.95,4.55,6.15,9.35,12.55,18.95,25.35];
+const heightLedger=[['Ananta',-.1],['Rāhu',.09],['Sun',.1],['Moon',.2],['Stars',.4],['Venus',.6],['Mercury',.8],['Mars',1],['Jupiter',1.2],['Saturn',1.4],['Saptarṣi',2.5],['Dhruva',3.8],['Maharloka',13.8],['Janaloka',33.8],['Tapoloka',113.8],['Satyaloka',233.8]];
+const names=['Sun','Moon',...K.spec.planets.map(p=>p.name),'Rāhu','Ketu'], colors=['#ffd477','#dce8ec','#b6bfc0','#f1d497','#d77a55','#e2b78d','#e2c67e','#c4a1df','#c4a1df'];
+const add=(a,b)=>a.map((x,i)=>x+b[i]),sub=(a,b)=>a.map((x,i)=>x-b[i]),mul=(a,s)=>a.map(x=>x*s),dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0),norm=a=>Math.hypot(...a),unit=a=>mul(a,1/norm(a)),v=a=>[Math.cos(a),Math.sin(a),0],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mod=(x,m)=>((x%m)+m)%m;
+const rx=(p,a)=>[p[0],p[1]*Math.cos(a)-p[2]*Math.sin(a),p[1]*Math.sin(a)+p[2]*Math.cos(a)],rz=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a),p[2]];
+const zhat=[0,0,1],zero=[0,0,0],up=[Math.cos(lat),0,Math.sin(lat)],east=[0,1,0],north=[-Math.sin(lat),0,Math.cos(lat)];
+const q=new URLSearchParams(location.search), initial=Number(q.get('day')||0);
+let N=Number.isFinite(initial)?initial:0,playing=false,last=0,dirty=true,view='cosmos',yaw=-.95,pitch=.30,zoom=1,target=[0,0,0],data=null,pxScale=1,W=0,H=0;
+if(['H0','H1','H0-R','H1-R'].includes(q.get('model')))$('model').value=q.get('model');
+const preset={cosmos:[1,-.95,.30,[0,0,0]],sphere:[2,-.95,.30,[0,0,0]],rings:[9.2,-.95,.48,[0,0,0]],heights:[85,-.95,.12,[0,0,1.85]],plan:[1,0,Math.PI/2,[0,0,0]],section:[1,Math.PI/2,0,[0,0,0]],dhruva:[1,0,Math.PI/2,[0,0,0]],satyaloka:[1,0,Math.PI/2,[0,0,0]]};
+const titles={cosmos:'Entire cosmos',sphere:'Celestial sphere',rings:'Seven dvīpas and oceans',heights:'Lower vertical hierarchy',plan:'Bhūmaṇḍala · plan',section:'Meridional elevation',dhruva:'Dhruva · central projection',satyaloka:'Satyaloka · central projection',sky:'Ujjain · local sky'};
+const ctx=$('scene').getContext('2d'),canvas=$('scene'); if(!ctx)throw Error('Canvas rendering unavailable');
+function state(n,model){
+  const o=K.observer(n,null,model),p=K.phases(n,model);
+  const Q=x=>rz(rx(x,eps),p.chi);
+  const node=Q(v(p.node)),directions=[...o.p.map(unit),unit(node),mul(unit(node),-1)];
+  const distances=[L0,null,...K.spec.planets.map(k=>{const {r,nu}=K.params(k,model),delta=T*(nu-1)*n/Y;return L0*Math.hypot(r*Math.cos(delta)-1,r*Math.sin(delta));}),null,null];
+  const projected=directions.map(x=>mul(x,RC)),trial=directions.map((x,i)=>distances[i]===null?null:mul(x,distances[i]));
+  return {o,p,Q,directions,distances,projected,trial};
+}
+function observerPoint(){return mul(up,clamp(Number($('offset').value)||0,0,3))}
+function sightPoint(d,i){return $('reading').value==='trial'&&d.trial[i]!==null?d.trial[i]:d.projected[i]}
+const upper=()=>view==='dhruva'?3.8:view==='satyaloka'?233.8:null;
+function upperPoint(x,h){const denom=h-x[2];return denom>1e-9?[h*x[0]/denom,h*x[1]/denom,0]:null}
+function horizontal(x,O){const relative=sub(x,O),length=norm(relative);if(length<1e-9)return null;const u=mul(relative,1/length);return {alt:Math.asin(clamp(dot(u,up),-1,1))/D,az:mod(Math.atan2(dot(u,east),dot(u,north))/D,360),dir:u}}
+function camera(p){const a=sub(p,target),right=[-Math.sin(yaw),Math.cos(yaw),0],top=[-Math.sin(pitch)*Math.cos(yaw),-Math.sin(pitch)*Math.sin(yaw),Math.cos(pitch)],look=[Math.cos(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch)];return [W/2+dot(a,right)*pxScale,H/2-dot(a,top)*pxScale,dot(a,look)]}
+function path(points,stroke,alpha=1,width=1,fill=null,dash=[]){if(points.length<2)return;ctx.save();ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.strokeStyle=stroke;ctx.setLineDash(dash);ctx.beginPath();points.forEach((p,i)=>{const a=camera(p);if(i)ctx.lineTo(a[0],a[1]);else ctx.moveTo(a[0],a[1])});if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}ctx.stroke();ctx.restore()}
+function circle(radius,z=0,transform=x=>x){return Array.from({length:181},(_,i)=>transform([radius*Math.cos(T*i/180),radius*Math.sin(T*i/180),z]))}
+function band(inner,outer,color,alpha){if((outer-inner)*pxScale<.12)return;const a=circle(outer),b=circle(inner).reverse();path([...a,...b,a[0]],color,alpha,.6,color)}
+function sphere(radius,color,alpha){if(radius*pxScale>5*Math.hypot(W,H))return;const p=camera(zero),r=radius*pxScale;ctx.save();ctx.strokeStyle=color;ctx.globalAlpha=alpha;ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(p[0],p[1],r,0,T);ctx.stroke();ctx.restore();for(let k=0;k<3;k++)path(circle(radius,0,x=>rz(rx(x,Math.PI/2),k*Math.PI/3)),color,alpha*.37,.8, null,[3,5]);for(let z of [-.5,.5])path(circle(radius*Math.sqrt(1-z*z),radius*z),color,alpha*.3,.8)}
+function marker(p,color,r=3,filled=true){const [x,y]=camera(p);if(x<-10||x>W+10||y<-10||y>H+10)return;ctx.save();ctx.lineWidth=1.35;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,T);if(filled)ctx.fill();else ctx.stroke();ctx.restore()}
+let labels=[];
+function label(p,text,color,priority=1){if(!$('labels').checked)return;const [x,y]=camera(p);if(x<3||x>W-3||y<50||y>H-40)return;labels.push({x,y,text,color,priority})}
+function drawLabels(){ctx.save();ctx.font='11px system-ui';ctx.textBaseline='middle';const taken=[];labels.sort((a,b)=>b.priority-a.priority);for(const a of labels){const w=ctx.measureText(a.text).width+8;let pos=null;for(const dy of [-11,11,-25,25,-39,39]){const x=a.x+w+10<W? a.x+8:a.x-w-8,y=a.y+dy;if(x<3||x+w>W-3||y<72||y>H-38)continue;if(!taken.some(b=>x<b.x+b.w&&x+w>b.x&&Math.abs(y-b.y)<15)){pos={x,y,w};break}}if(!pos)continue;taken.push(pos);ctx.strokeStyle=a.color+'85';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(pos.x<a.x?pos.x+w:pos.x,pos.y);ctx.stroke();ctx.fillStyle='#101c20e8';ctx.fillRect(pos.x,pos.y-8,w,16);ctx.fillStyle=a.color;ctx.fillText(a.text,pos.x+4,pos.y)}ctx.restore()}
+function tickScale(){const raw=105/pxScale,k=10**Math.floor(Math.log10(raw)),x=raw/k;const val=(x>=5?5:x>=2?2:1)*k;$('scaleLine').style.width=val*pxScale+'px';$('scaleText').textContent=(val<.1?Math.round(val*1e6).toLocaleString()+' yojanas':Number(val.toPrecision(3))+' M yojanas');$('scaleBar').hidden=false}
+function drawSpace(d){
+  labels=[];pxScale=Math.min(W,H)*.43/RE*zoom;
+  const deck=$('deck').checked,sph=$('sphere').checked;
+  if($('shell').checked){sphere(RE,C.shell,.63);label([0,0,RE],'Outer enclosure · 250 M',C.shell,2)}
+  if(deck){
+    if(RB*pxScale<4*Math.hypot(W,H)){path(circle(RB),C.deck,.6,1,'#264448');path(circle(RB),C.deck,.85,1.25);}
+    else{path(circle(RB),C.deck,.23,1,'#264448')}
+    // Exact center-out surfaces. Edge lines and bands may merge when smaller than a pixel.
+    for(let i=edges.length-1;i>=0;i--){band(i?edges[i-1]:0,edges[i],i%2?C.ocean:C.land,.43)}
+    for(const r of edges)if(r*pxScale>=1)path(circle(r),C.deck,.55,.7);
+    path(circle(15.75),C.ecliptic,.9,1.15);
+    label([0,-RB,0],'Bhūmaṇḍala · 248.3 M',C.deck,4);label([0,-25.35,0],'Seven oceans · 25.35 M',C.land,3);label([0,15.75,0],'Mānasottara · 15.75 M',C.ecliptic,2);
+  }
+  if($('lokaloka').checked){path(circle(RC),C.lokaloka,.95,1.7,null,[5,5]);label([RC,0,0],'Lokāloka reference · 125 M',C.lokaloka,5)}
+  if(sph){sphere(RC,C.sphere,.78);label([0,0,RC],'Celestial sphere · 125 M',C.sphere,4)}
+  if($('ecliptic').checked){const ep=circle(RC,0,d.Q);if(RC*pxScale<4*Math.hypot(W,H))path(ep,C.ecliptic,.09,.7,'#b8a370');path(ep,C.ecliptic,.9,1.6);label(d.Q([0,RC,0]),'Ecliptic · 22.5°',C.ecliptic,4);const on=d.Q([0,0,RC]);path([zero,on],C.sphere,.7,1,null,[4,5]);marker(on,C.sphere,3);label(on,'Ecliptic pole',C.sphere,2)}
+  if($('heights').checked){
+    path([[0,0,-.1],[0,0,233.8]],C.height,.68,1,null,[4,4]);
+    for(const [name,h] of heightLedger){const p=[0,0,h];marker(p,C.height,h===3.8?3.7:2);if(h>=13.8||h===3.8||view==='heights'||zoom>20)label(p,name+' · '+h.toFixed(h===.09?2:1)+' M',C.height,name==='Dhruva'?6:3)}
+    path([[0,0,3.8],[0,0,RC]],C.height,.62,1,null,[2,5]);marker([0,0,RC],C.height,3.6);label([0,0,RC],'Projected Dhruva · fixed pole',C.height,6)
+  }
+  const O=observerPoint();marker(O,'#f1e9d3',3);if(zoom>6)label(O,norm(O)?'Trial Ujjain point':'Central observer','#f1e9d3',5);
+  // Trial positions and celestial screen use identical directions. A body outside the
+  // provisional screen is not clipped; the screen is not a fitted outer orbit.
+  for(let i=0;i<names.length;i++){
+    const p=d.projected[i],trial=d.trial[i];
+    if($('rays').checked&&( $('projected').checked||$('trial').checked&&trial))path([O,sightPoint(d,i)],colors[i],.32,.8,null,[3,5]);
+    if($('trial').checked&&trial){
+      if($('projected').checked)path([trial,p],colors[i],.34,1,null,[3,5]);marker(trial,colors[i],4.6,false);
+      label(trial,names[i]+' · trial',colors[i],i===6?5:1)
+    }
+    if($('projected').checked){marker(p,colors[i],i===0?5:3.7);label(p,names[i],colors[i],i===0?5:3)}
+  }
+  drawLabels();tickScale();
+}
+function drawUpper(d){
+ labels=[];pxScale=Math.min(W,H)*.43/RE*zoom;const h=upper();
+ if($('deck').checked){path(circle(RB),C.deck,.5,1,'#264448');for(let i=edges.length-1;i>=0;i--)band(i?edges[i-1]:0,edges[i],i%2?C.ocean:C.land,.43);path(circle(15.75),C.ecliptic,.9,1.1);label([0,-RB,0],'Bhūmaṇḍala · 248.3 M',C.deck,4);label([0,-25.35,0],'Seven oceans · 25.35 M',C.land,3)}
+ if($('lokaloka').checked){path(circle(RC),C.lokaloka,.95,1.7,null,[5,5]);label([RC,0,0],'Lokāloka guide',C.lokaloka,4)}
+ for(let i=0;i<names.length;i++){const p=upperPoint(sightPoint(d,i),h);if(!p)continue;marker(p,colors[i],4);label(p,names[i],colors[i],i===6?5:3)}
+ marker(zero,C.height,3);label(zero,'Meru',C.height,5);drawLabels();tickScale()
+}
+function skyProject(dir){
+ const a=Math.asin(clamp(dot(dir,up),-1,1)),az=Math.atan2(dot(dir,east),dot(dir,north)),r=(Math.PI/2-a)/(Math.PI/2)*Math.min(W,H)*.37;
+ return {x:W/2+r*Math.sin(az),y:H/2-r*Math.cos(az),visible:a>=0};
+}
+function drawSky(d){
+ $('scaleBar').hidden=true;const O=observerPoint(),R=Math.min(W,H)*.37,A=W/2,B=H/2;
+ const sun=horizontal(sightPoint(d,0),O),daylight=sun&&sun.alt>=0;
+ ctx.save();ctx.fillStyle=daylight?'#27414e':'#0d1724';ctx.strokeStyle='#77958f';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(A,B,R,0,T);ctx.fill();ctx.stroke();
+ ctx.clip();ctx.strokeStyle='#89a6ab45';ctx.fillStyle='#a5b8b3';ctx.font='11px system-ui';ctx.textAlign='center';
+ for(const angle of [30,60]){ctx.beginPath();ctx.arc(A,B,R*(90-angle)/90,0,T);ctx.stroke();ctx.fillText(angle+'°',A+5,B-R*(90-angle)/90+13)}
+ for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.beginPath();ctx.moveTo(A,B);ctx.lineTo(A+R*Math.sin(a),B-R*Math.cos(a));ctx.stroke()}
+ if($('ecliptic').checked){
+   ctx.strokeStyle=C.ecliptic;ctx.lineWidth=1.5;ctx.beginPath();let previous=false;
+   for(let i=0;i<=720;i++){const p=skyProject(unit(sub(mul(d.Q(v(T*i/720)),RC),O)));if(p.visible){if(previous)ctx.lineTo(p.x,p.y);else ctx.moveTo(p.x,p.y)}previous=p.visible;}ctx.stroke()
+ }
+ if($('heights').checked){const pole=skyProject(unit(sub([0,0,RC],O)));if(pole.visible){ctx.fillStyle=C.height;ctx.beginPath();ctx.arc(pole.x,pole.y,3.7,0,T);ctx.fill();if($('labels').checked)ctx.fillText('Dhruva',pole.x+27,pole.y-7)}}
+ const placed=[];
+ for(let i=0;i<names.length;i++){const h=horizontal(sightPoint(d,i),O);if(!h||h.alt<0)continue;const p=skyProject(h.dir);ctx.fillStyle=colors[i];ctx.beginPath();ctx.arc(p.x,p.y,i===0?7:i===1?5:3.7,0,T);ctx.fill();if($('labels').checked){let yy=p.y-10;while(placed.some(k=>Math.abs(k.x-p.x)<52&&Math.abs(k.y-yy)<14))yy+=14;placed.push({x:p.x,y:yy});ctx.fillStyle=colors[i];ctx.fillText(names[i],p.x,yy)}}
+ ctx.restore();ctx.save();ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#d6dfd7';for(const [s,x,y] of [['N',A,B-R-8],['S',A,B+R+17],['E',A+R+13,B+4],['W',A-R-13,B+4]])ctx.fillText(s,x,y);ctx.restore();
+ $('sceneNote').textContent=(daylight?'Daylight · Sun above horizon':'Night · Sun below horizon')+' · positions read from the selected spatial points. No physical occultation mask.';
+}
+function updateReadouts(d){
+ const O=observerPoint(),sky=view==='sky',height=upper();$('counter').textContent=N.toFixed(3);if(document.activeElement!==$('day'))$('day').value=Number(N.toFixed(6));$('mainLink').href='index.html';$('skyLink').href='ujjain.html?day='+encodeURIComponent(N);
+ const rows=names.map((s,i)=>{const tr=d.trial[i],h=horizontal(sightPoint(d,i),O),rho=tr?Math.hypot(tr[0],tr[1]):null,out=rho!==null&&rho>RC+.00001;
+ const u=height!==null?upperPoint(sightPoint(d,i),height):null;const value=height!==null?(u?Math.hypot(u[0],u[1]).toFixed(3)+' M':'no forward hit'):sky?(h?h.alt.toFixed(2)+'° alt · '+h.az.toFixed(1)+'° az':'undefined'):(rho===null?'direction only':rho.toFixed(3)+' M');
+ return '<div class="bodyrow '+(out&&!sky&&height===null?'out':'')+'"><i style="--c:'+colors[i]+'"></i><span>'+s+'</span><strong>'+value+'</strong></div>'});
+ $('readouts').innerHTML=rows.join('');
+ const p=d.p,k=Math.round(2*(p.l-p.solar)/T),x=(p.l-p.solar)/T-k/2,syzygy=Math.abs(x*360)<=.5,nd=Math.abs(mod(p.f/T-(1/K.F)/(1/K.L-1/K.Y)*x+.25,.5)-.25)*360,limit=K.spec.eclipse_gates_deg[mod(k,2)];
+ const eclipse=syzygy?(mod(k,2)===0?'Solar':'Lunar')+' '+(nd<=limit?'eclipse candidate':'syzygy outside node gate'):'No mean syzygy';
+ const sat=Math.hypot(d.trial[6][0],d.trial[6][1]);
+ $('status').textContent=(height!==null?'Central projection onto the deck; bodies at or above the viewpoint have no forward intersection. ':sky?'Horizon coordinates from selected spatial reading. ':'Horizontal trial projection ρ, not orbital radius. ')+'Saturn '+(sat>RC?'beyond':'within')+' the 125 M radial guide. '+eclipse+'.';
+}
+function render(){
+ const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=rect.width;H=rect.height;if(!W||!H)return;
+ if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);
+ const g=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'#203637');g.addColorStop(1,'#10191e');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ data=state(N,$('model').value);if(view==='sky')drawSky(data);else if(upper()!==null)drawUpper(data);else drawSpace(data);updateReadouts(data);
+}
+function setView(vw){view=vw;for(const b of document.querySelectorAll('[data-view]'))b.setAttribute('aria-pressed',String(b.dataset.view===vw));$('sceneTitle').textContent=titles[vw];$('hint').hidden=vw==='sky';if(vw!=='sky'){[zoom,yaw,pitch,target]=preset[vw];target=[...target];$('zoom').value=Math.log10(zoom);$('sceneNote').textContent=upper()!==null?'Finite central projection from '+upper()+' M onto Bhūmaṇḍala; no forward hit when z ≥ viewpoint height.':vw==='heights'?'Registered heights on one linear axis; no invented celestial radii.':'One linear scale in all three dimensions. Zoom to inspect the lower hierarchy.'}dirty=true}
+function setTime(n){if(Number.isFinite(n)){N=n;dirty=true}}
+function setZoom(z){zoom=clamp(z,.5,1000);$('zoom').value=Math.log10(zoom);dirty=true}
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view);
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Ⅱ Pause':'▶ Play';$('play').setAttribute('aria-pressed',String(playing))};$('back').onclick=()=>setTime(N-1);$('next').onclick=()=>setTime(N+1);$('day').onchange=e=>setTime(Number(e.target.value));$('zoom').oninput=e=>setZoom(10**Number(e.target.value));$('zoomIn').onclick=()=>setZoom(zoom*1.5);$('zoomOut').onclick=()=>setZoom(zoom/1.5);
+for(const id of ['model','shell','sphere','deck','ecliptic','heights','lokaloka','projected','trial','rays','labels','reading','offset'])$(id).addEventListener('input',()=>dirty=true);
+canvas.addEventListener('wheel',e=>{if(view==='sky')return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.0017))},{passive:false});
+let pointers=new Map(),lastPinch=0;
+canvas.addEventListener('pointerdown',e=>{if(view==='sky')return;canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()];lastPinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+canvas.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||view==='sky')return;const a=pointers.get(e.pointerId),dx=e.clientX-a[0],dy=e.clientY-a[1];pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2){const [a,b]=[...pointers.values()],r=Math.hypot(a[0]-b[0],a[1]-b[1]);if(lastPinch>0)setZoom(zoom*r/lastPinch);lastPinch=r}else if(e.shiftKey||e.buttons===2){const right=[-Math.sin(yaw),Math.cos(yaw),0],top=[-Math.sin(pitch)*Math.cos(yaw),-Math.sin(pitch)*Math.sin(yaw),Math.cos(pitch)];target=add(target,add(mul(right,-dx/pxScale),mul(top,dy/pxScale)))}else if(pointers.size===1){if(upper()!==null){const right=[-Math.sin(yaw),Math.cos(yaw),0],top=[-Math.cos(yaw),-Math.sin(yaw),0];target=add(target,add(mul(right,-dx/pxScale),mul(top,dy/pxScale)))}else{yaw-=dx*.008;pitch=clamp(pitch+dy*.008,-Math.PI/2,Math.PI/2)}}dirty=true});
+for(const e of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(e,x=>{pointers.delete(x.pointerId);lastPinch=0});canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('keydown',e=>{if(view==='sky')return;if(e.key==='+'||e.key==='=')setZoom(zoom*1.25);else if(e.key==='-')setZoom(zoom/1.25);else if(e.key==='ArrowLeft')yaw-=.1;else if(e.key==='ArrowRight')yaw+=.1;else if(upper()!==null)return;else if(e.key==='ArrowUp')pitch=clamp(pitch+.1,-Math.PI/2,Math.PI/2);else if(e.key==='ArrowDown')pitch=clamp(pitch-.1,-Math.PI/2,Math.PI/2);else return;dirty=true;e.preventDefault()});
+new ResizeObserver(()=>dirty=true).observe(canvas);
+function tick(now){if(playing&&last)setTime(N+Math.min(.2,(now-last)/1000)*Number($('speed').value));last=now;if(dirty){dirty=false;render()}requestAnimationFrame(tick)}
+setView(Object.hasOwn(titles,q.get('view'))?q.get('view'):'cosmos');requestAnimationFrame(tick);
+</script></body></html>
