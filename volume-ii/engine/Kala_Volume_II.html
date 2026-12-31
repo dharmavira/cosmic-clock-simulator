@@ -1,0 +1,365 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kāla · The Geometry of Cosmic Time — II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081923;color:#f6efdf;font:15px/1.45 system-ui,sans-serif;--gold:#edc77f;--sea:#87d9c9;--muted:#aac0ca;--line:#2a4553}main{max-width:1220px;margin:auto;padding:18px 30px 45px}
+header,nav,.bar,.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:15px}h1,h2,h3{font:normal 37px/1.15 Georgia,serif;margin:5px 0}h2{font-size:25px}h3{font-size:21px;margin-top:20px}small,.cap{font:600 11px/1.6 system-ui;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold)}.muted,p,summary{color:var(--muted)}p{margin:.55em 0;font-size:14px}button,select,input{font:inherit;color:inherit;background:#102834;border:1px solid #395260;border-radius:6px;padding:8px 12px;cursor:pointer;font-variant-numeric:tabular-nums}button:hover,button.active,button:focus-visible{border-color:var(--gold);color:var(--gold)}.go{background:var(--gold);color:#10222b;font-weight:650;min-width:92px}.go:hover{color:#000}.layout{display:grid;grid-template-columns:1.28fr 1fr;gap:24px;align-items:center}#diagram{width:100%;display:block;max-height:64vh;min-height:325px}nav{justify-content:center;padding:15px 0 0}nav button{font-size:14px;padding:6px 12px}figcaption{text-align:center;color:var(--muted);font-size:13px;margin:0 0 12px}aside{border-left:1px solid var(--line);padding-left:24px}.row{width:100%;display:grid;grid-template-columns:1.15fr 1fr 1.05fr;align-items:center;padding:8px 10px;border:1px solid transparent;border-bottom-color:var(--line);border-radius:3px;text-align:left;background:none}.row span+span{text-align:right;font:14px ui-monospace,monospace}.row.on{background:#183540;border-color:#45646d}.row small{letter-spacing:1px;font-size:10px;text-align:right}.row small:first-child{text-align:left}.dot{display:inline-block;width:9px;height:9px;border-radius:100%;margin-right:8px}.panel{margin-top:14px;padding:14px 16px;border:1px solid var(--line);background:#102631;border-radius:10px}.bar{justify-content:flex-start;padding:14px 0;border-block:1px solid var(--line)}.bar label{display:flex;gap:8px;align-items:center}.bar input{width:135px;cursor:text}input[type=range]{cursor:ew-resize;flex:1;accent-color:var(--gold);min-width:130px;padding:0}.bar small{letter-spacing:1px}.bar button{padding:8px 11px}.status{color:var(--sea);font-size:13px}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px 15px;margin:12px 0}.metrics b{display:block;font:normal 18px/1.4 ui-monospace,monospace}.metrics small{font-size:10px;letter-spacing:1px;color:var(--muted)}.top button{font-size:13px}.row.aux{font-size:14px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:var(--gold)}details{border-bottom:1px solid var(--line);padding:15px 0}summary{cursor:pointer;font-size:16px;color:var(--gold)}.equation{padding:12px;background:#112b36;color:var(--sea);font:18px/1.6 Georgia,serif}.line{display:flex;gap:6px;flex-wrap:wrap}footer{margin-top:15px;font-size:12px;color:var(--muted)}code{color:var(--sea)}
+@media(max-width:850px){.layout{display:block}main{padding:14px}aside{border:none;padding:0;margin:10px 0 18px}#diagram{min-height:0}h1{font-size:29px}.row{font-size:14px}.bar{position:sticky;bottom:0;background:#081923;z-index:2}button,select{font-size:14px}.bar label{flex-grow:1}.bar input{width:118px}.bar input[type=range]{flex-basis:100%}}
+button:disabled{opacity:.42;cursor:not-allowed}#notice{color:#ffb49a;margin-top:8px}#notice:empty{display:none}
+</style>
+<main><header><div><small>The Geometry of Cosmic Time &nbsp; / &nbsp; Volume II</small><h1>The Cosmic Clock of Kāla</h1></div><div><small>H0 &nbsp; · &nbsp; Independent construction</small><div class="status" id="status">Solving the transmission…</div></div></header>
+<div class="layout"><section>
+<nav><button class="active">Sky dial</button><button>Geometry</button><button>Retrograde</button></nav>
+<svg id="diagram" viewBox="0 0 600 550" role="img" aria-label="Ecliptic longitude clock"></svg>
+<figcaption id="caption"></figcaption></section>
+<aside><div class="row"><small>Body</small><small>Longitude</small><small>° / day</small></div><div id="bodies"></div>
+<div class="panel"><div class="top"><h2 id="focusName"></h2><span id="sense"></span></div>
+<div class="metrics" id="metrics"></div>
+<div class="top"><button id="previous">−1 return</button><button id="next">+1 return</button><button id="loop">Watch reversal</button></div></div></aside></div>
+<div class="bar">
+<button id="play" class="go">▶ Play</button><button id="back" title="Back one day">−1 d</button><button id="forward" title="Forward one day">+1 d</button>
+<select id="speed" aria-label="Model days per second"><option value="-10">−10 d/s</option><option value="-1">−1 d/s</option><option value="1" selected>1 d/s</option><option value="5">5 d/s</option><option value="30">30 d/s</option><option value="150">150 d/s</option></select>
+<label><small>Model day</small><input type="number" step="any" id="day" value="0" min="-10000000" max="10000000"></label>
+<input id="scrub" aria-label="Scrub within current model year" type="range" min="0" max="100000" step="1"><button id="zero">Epoch</button></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<p>Model days range from −10,000,000 to +10,000,000. Only complete return jumps are available. One input advances every motion. Select a planet to follow its apparent longitude. The slider moves within the current model year. Day zero is the book’s mathematical epoch.</p>
+<details id="source"><summary>How the dimensions become a clock</summary><div id="proof"></div></details>
+<details><summary>First returns and retrograde intervals</summary><div id="periods"></div></details>
+<details><summary>Inspect the shaft equations and export data</summary><p>Each row is a homogeneous velocity constraint. Annual speed is normalized to one after assembly. Shaft ratios and return fractions are exact. Geometric and angular readouts use numerical approximations. The position export contains 366 daily samples beginning at the internal day, shown to six decimal places in the date field.</p>
+<div class="line"><button id="json">Solved system · JSON</button><button id="csv">Positions · CSV</button></div><div id="eqs"></div></details>
+<footer>Volume II research instrument · viewer 1.1 · engine 1.0 · Uniform circular model. All angles are model readings. No historical winding ledger, fitted corrections or date calibration is used.</footer></main>
+<script>
+// Volume II • independent construction v1.0 • H0 circular model
+// No reference engine, ephemeris or planet-rate table is read.
+(function(root){
+'use strict';
+const requireThat=(ok,msg)=>{if(!ok)throw Error(msg)};
+const gcd=(a,b)=>b?gcd(b,a%b):a<0n?-a:a;
+class Q{
+ constructor(n,d=1n){
+  n=BigInt(n);d=BigInt(d);requireThat(d!==0n,'Zero denominator');
+  const g=(d<0n?-1n:1n)*gcd(n,d);this.n=n/g;this.d=d/g;Object.freeze(this);
+ }
+ plus(b){b=q(b);return new Q(this.n*b.d+b.n*this.d,this.d*b.d)}
+ neg(){return new Q(-this.n,this.d)}
+ minus(b){return this.plus(q(b).neg())}
+ mul(b){b=q(b);return new Q(this.n*b.n,this.d*b.d)}
+ div(b){b=q(b);return new Q(this.n*b.d,this.d*b.n)}
+ abs(){return this.n<0n?this.neg():this}
+ eq(b){return !this.minus(b).n}
+ frac(){return new Q((this.n%this.d+this.d)%this.d,this.d)}
+ num(){return Number(this.n)/Number(this.d)}
+ toString(){return String(this.n)+(this.d===1n?'':'/'+this.d)}
+ toJSON(){return this.toString()}
+}
+function q(v){
+ if(v instanceof Q)return v;
+ const m=String(v).match(/^(-?)(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i);
+ requireThat(m,'Invalid rational input');
+ const e=Number(m[4]||0)-(m[3]||'').length;
+ requireThat(Math.abs(e)<=100,'Exponent outside range');
+ return new Q(BigInt(m[1]+m[2]+(m[3]||''))*10n**BigInt(Math.max(0,e)),10n**BigInt(Math.max(0,-e)));
+}
+const freeze=o=>{if(o && typeof o==='object'&&!Object.isFrozen(o)){Object.values(o).forEach(freeze);Object.freeze(o)}return o};
+const inputs=freeze({
+ // yojanas. The lunar level uses the adopted additive reading.
+ centralBreadth:100000, firstOcean:100000, growth:2, islandCount:6,
+ shortAxle:3937500, sunHeight:100000, moonIncrement:100000, step:200000,
+ year:'365.25636',sidereal:'27.32166',draconic:'27.21222',tilt:22.5,lunarTilt:5.15,
+ // Horizontal reconstruction in radial order, observer midway between Venus and Mars.
+ order:['Mercury','Venus','Mars',null,'Jupiter','Saturn'],
+ vertical:['Venus','Mercury','Mars','Jupiter','Saturn'],
+ sideTeeth:40,pinionTeeth:20
+});
+function geometry(){
+ const I=inputs, rings=[]; let edge=q(I.centralBreadth).div(2).plus(I.firstOcean),width=q(I.firstOcean);
+ for(let i=0;i<I.islandCount;i++){
+  width=width.mul(I.growth);rings.push({inner:edge,outer:edge.plus(width),middle:edge.plus(width.div(2))});
+  edge=edge.plus(width.mul(2));
+ }
+ const pivot=rings[0].inner.mul(2).minus(rings[1].inner);
+ for(const r of rings){r.rho=r.inner.minus(pivot);r.pitch=r.middle.minus(pivot).div(I.step)}
+ const axle=rings.at(-1).middle,projection=axle.div(I.shortAxle);
+ const dials=[I.sunHeight,I.sunHeight+I.moonIncrement,I.sunHeight+I.moonIncrement+I.step].map(h=>projection.mul(h).div(I.step));
+ dials.forEach((d,i)=>requireThat(d.mul(I.step).eq(rings[i].rho),'Projection mismatch'));
+ const a=dials[0].plus(dials[1]).div(2);
+ const scale=Math.sqrt(rings[1].rho.mul(rings[2].rho).num());
+ const levels=I.vertical.map((name,i)=>{
+  const rank=I.order.indexOf(name);
+  return {name,level:i+1,rank,inside:rings[rank].rho.mul(rings[rank].rho).minus(rings[1].rho.mul(rings[2].rho)).n<0n,r:rings[rank].rho.num()/scale,pitch:rings[i+1].pitch};
+ });
+ return {rings,pivot,axle,projection,dials,a,levels,scale};
+}
+// Homogeneous velocity rows. Exact Gauss-Jordan reduction with a unit drive.
+function solve(rows,drive){
+ const names=Array.from(new Set(rows.flatMap(r=>Object.keys(r))));
+ const N=names.length;
+ const matrix=rows.map(r=>names.map(n=>q(r[n]??0)).concat(q(0)));
+ matrix.push(names.map(n=>q(+(n===drive))).concat(q(1)));
+ let i=0;
+ for(let j=0;j<N;j++){
+  const pivot=matrix.findIndex((r,k)=>k>=i&&r[j].n!==0n);
+  if(pivot<0)continue;
+  [matrix[i],matrix[pivot]]=[matrix[pivot],matrix[i]];
+  const lead=matrix[i][j];matrix[i]=matrix[i].map(x=>x.div(lead));
+  for(let k=0;k<matrix.length;k++)if(k!==i&&matrix[k][j].n){
+   const f=matrix[k][j];matrix[k]=matrix[k].map((x,l)=>x.minus(f.mul(matrix[i][l])));
+  }
+  i++;
+ }
+ requireThat(i===N && matrix.slice(i).every(r=>!r[N].n),'No unique driven solution');
+ const rates=Object.fromEntries(names.map((n,k)=>[n,matrix[k][N]]));
+ for(const row of rows)requireThat(Object.entries(row).reduce((v,[n,b])=>v.plus(rates[n].mul(b)),q(0)).eq(0),'Nonzero mesh residual');
+ requireThat(rates[drive].eq(1),'Drive normalization');
+ // A nonzero solution survived and adding one row gave full rank.
+ return {rates,unknowns:N,rank:i-1,rows:rows.length};
+}
+function cell(rows,D,a,x,c,p,j){
+ rows.push({[p]:a,[x]:D.plus(a).neg()});
+ for(const z of [p,c])rows.push({[z]:a,[j]:D,[x]:D.plus(a).neg()});
+}
+function moduleRows(D,a,pair){
+ const rows=[];cell(rows,D,a,'X','C','p','i');
+ if(pair){
+  cell(rows,D,a,'F','H','q','j');
+  const S=inputs.sideTeeth,T=inputs.pinionTeeth;
+  for(let k=0;k<2;k++){
+   const u='u'+k,v='v'+k;
+   rows.push({X:S,[u]:T,C:-S-T},{F:S,[v]:T,C:-S-T},{[u]:1,[v]:1,C:-2});
+  }
+ }
+ return rows;
+}
+// Topology constraint: one cross-cell output transfers a local relative spin
+// directly. Both outputs must be on the required side of the annual drive.
+function route(rows,levels){
+ const v=solve(rows,'X').rates,pair=levels.length===2;
+ const ports=pair?['X','C','F','H']:['X','C'];
+ const native=[v.C.minus(v.X).abs()];if(pair)native.push(v.H.minus(v.F).abs());
+ const matches=[];
+ for(const drive of ports)for(const out of ports){
+  if(drive===out)continue;
+  if(pair&&'XC'.includes(drive)==='XC'.includes(out))continue;
+  if(!native.some(n=>n.eq(v[out].minus(v[drive]).abs())))continue;
+  for(const extra of (pair?ports.filter(n=>n!==drive&&n!==out):[null])){
+   const picks=pair?[out,extra]:[out];
+   if(picks.every((p,i)=>v[p].minus(v[drive]).n*(levels[i].inside?1n:-1n)>0n))matches.push({drive,picks});
+  }
+ }
+ requireThat(matches.length===1,'Ambiguous port registration');return matches[0];
+}
+function construct(){
+ const g=geometry(),I=inputs,Y=q(I.year);
+ const rows=[{day:1,annual:Y.neg()},{daily:1,day:1,annual:1},
+ {moon:I.sidereal,day:-1},{argument:I.draconic,day:-1},{node:1,argument:1,moon:-1}];
+ const modules=[],planets=[];
+ for(let i=0;i<g.levels.length;i+=2){
+  const group=g.levels.slice(i,i+2),pair=group.length===2, D=group[0].pitch;
+  if(pair)requireThat(group[1].pitch.eq(D.mul(2)),'Non-dyadic pair');
+  const local=moduleRows(D,g.a,pair),routing=route(local,group),tag=['inner','outer','terminal'][i/2];
+  const key=k=>!pair&&k===routing.drive?'annual':tag+'.'+k;
+  for(const row of local)rows.push(Object.fromEntries(Object.entries(row).map(([k,v])=>[key(k),v])));
+  const feed=pair?key('feed'):'annual';
+  if(pair)rows.push({[feed]:1,annual:-1});
+  if(pair)rows.push({[key(routing.drive)]:1,[feed]:-1});
+  modules.push({tag,D,...routing});
+  group.forEach((l,k)=>planets.push({...l,output:key(routing.picks[k]),module:tag}));
+ }
+ const system=solve(rows,'annual');
+ for(const p of planets){
+  const nu=system.rates[p.output],beat=nu.minus(1),s=q(1).div(beat.abs()),step=s.frac();
+  Object.assign(p,{nu,beat,s,step,order:Number(step.d),closure:s.mul(step.d),days:s.mul(Y)});
+ }
+ planets.sort((p,b)=>p.rank-b.rank);
+ return freeze({inputs:I,geometry:g,modules,planets,system,rows});
+}
+const model=construct(),tau=Math.PI*2,rad=Math.PI/180;
+const {cos,sin,atan2}=Math;
+function rx([x,y,z],a){return [x,cos(a)*y-sin(a)*z,sin(a)*y+cos(a)*z]}
+function rz([x,y,z],a){return [cos(a)*x-sin(a)*y,sin(a)*x+cos(a)*y,z]}
+function state(day){
+ const t=q(day).div(inputs.year);
+ const phase=v=>tau*t.mul(v).frac().num();
+ const A=phase(model.system.rates.annual),chi=phase(model.system.rates.daily);
+ const carry=v=>rz(rx(v,inputs.tilt*rad),chi);
+ const sun=[-cos(A),-sin(A),0],node=phase(model.system.rates.node);
+ const l=phase(model.system.rates.argument)+Math.PI;
+ const moon=rz(rx([cos(l),sin(l),0],inputs.lunarTilt*rad),node);
+ const planets=model.planets.map(p=>{
+  const angle=phase(p.nu),r=p.r,n=p.nu.num();
+  const x=r*cos(angle)-cos(A),y=r*sin(angle)-sin(A),length=Math.hypot(x,y);
+  const v=[x/length,y/length,0],delta=angle-A;
+  const speed=(1+n*r*r-r*(1+n)*cos(delta))/(length*length)*360/Number(inputs.year);
+  return {name:p.name,x,y,angle,lambda:atan2(y,x),speed,vector:carry(v)};
+ });
+ return {day:Number(q(day).num()),A,chi,sun:carry(sun),moon:carry(moon),moonLongitude:atan2(moon[1],moon[0]),node,planets};
+}
+function events(p){
+ const n=p.nu.num(),r=p.r;
+ const c=(1+n*r*r)/(r*(1+n));
+ if(!(c<1))return null;
+ const half=Math.acos(c),a=Math.atan2(r*sin(half),r*cos(half)-1);
+ const excursion=2*Math.abs((p.beat.n>0n?a-Math.PI:-a)+half/Math.abs(n-1))/rad;
+ return {half,duration:p.days.num()*half/Math.PI,excursion};
+}
+const api=freeze({model,state,events});
+if(typeof module==='object'&&module.exports)module.exports=api;else root.KalaTransmission=api;
+})(globalThis);
+
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),K=KalaTransmission,M=K.model,G=M.geometry,P=M.planets,Y=Number(M.inputs.year);
+const tau=2*Math.PI,deg=tau/360,colors=['#c4bacf','#f7d6aa','#ff916d','#efb073','#c1b47f','#ffce63','#c0e7ff'],gold='#edc77f',sea='#87d9c9',muted='#aac0ca',faint='#375260';
+let day=Y*.137,chosen=2,mode=0,playing=false,stopAt=null,then=performance.now();
+const names=P.map(p=>p.name).concat('Sun','Moon'),fmt=x=>x.toFixed(2),degrees=x=>((x/deg%360+360)%360).toFixed(2).replace(/^360\.00$/,'0.00')+'°';
+$('status').textContent='✓  '+M.system.rows+' constraints  ·  rank '+M.system.rank+'  ·  '+(M.system.unknowns-M.system.rank)+' input';
+const xy=(r,a)=>[r*Math.sin(a),r*Math.cos(a)].map((v,i)=>[300,275][i]-v);
+const line=(a,b,c=faint,w=1,d='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const text=(x,y,t,c=muted,n=13,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" fill="'+c+'" font-size="'+n+'" font-family="system-ui">'+t+'</text>';
+const circle=(p,r,fill,stroke='none',w=1)=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+const center=[300,275],path=(points,color,width)=>'<polyline fill="none" stroke="'+color+'" stroke-width="'+width+'" points="'+points.map(p=>p.join(',')).join(' ')+'"/>';
+let base='<defs><radialGradient id="glow"><stop stop-color="#193f50"/><stop offset="1" stop-color="#0b202c"/></radialGradient></defs>'+circle(center,244,'url(#glow)',faint);
+for(let i=0;i<280;i++)base+=circle(xy(228*Math.sqrt((i*.314159)%1),i*2.39996),i%9===0?1:.46,i%5?'#4d6a7a':'#7a95a2');
+for(let i=0;i<360;i++){
+ const a=i*deg,major=i%30===0;
+ if(major)base+=line(xy(33,a),xy(228,a),'#294858')+text(...[xy(260,a)[0],xy(260,a)[1]+5],i+'°',gold,14);
+ base+=line(xy(243,a),xy(major?226:i%5?239:233,a),i%5?'#527383':gold,major?1.6:1);
+}
+base+=circle(center,229,'none',faint)+circle(center,247,'none','#917749')+circle(center,33,'#0b2330',faint);
+const tracks=[93,118,143,168,193,219,67];
+function dial(s,angles){
+ let out=base;
+ for(let i=0;i<7;i++)out+=circle(center,tracks[i],'none',i===chosen?colors[i]:faint,i===chosen?1.4:.8);
+ for(let i of [5,6,0,1,2,3,4]){
+  const a=angles[i],c=colors[i],p=xy(tracks[i],a);
+  if(i===chosen||i===5)out+=line(xy(33,a),xy(228,a),c,i===chosen?1.6:1,i===5?'3 4':'');
+  out+=circle(p,i===5?12:11,'#081923',c,1.5)+text(p[0],p[1]+4,['Me','V','Ma','J','S','☉','☾'][i],c,i===5||i===6?16:11);
+  if(i===chosen)out+=circle(p,15,'none',c)+circle(xy(243,a),3,c);
+ }
+ return out+text(300,280,'O',gold,16);
+}
+function geom(s){
+ const p=P[chosen],z=s.planets[chosen],k=202/(p.r+1),sun=xy(-k,s.A),point=xy(k*Math.hypot(z.x,z.y),z.lambda);
+ let out=base+circle(center,k,'none',gold)+circle(sun,k*p.r,'none',sea,1.2);
+ out+=line(center,sun,gold,2)+line(sun,point,sea,2)+line(center,xy(229,z.lambda),colors[chosen],1.6,'5 4');
+ out+=circle(center,4,'white')+circle(sun,6,gold)+circle(point,7,colors[chosen],'white');
+ return out+text(300,531,'r = '+p.r.toFixed(6)+'    ·    ν = '+p.nu+' turns / year',sea,15);
+}
+let curve;
+function graph(){
+ const p=P[chosen],e=K.events(p),cycle=p.days.num(),mid=Math.round(day/cycle)*cycle;
+ const span=Math.min(cycle*.48,Math.max(1.1*e.duration,Math.abs(day-mid)*1.06));
+ const width=Math.max(span,Math.abs(day-mid)*1.03);
+ const key=[chosen,mid,width].join(',');
+ const x=d=>308+235*d/width;
+ if(!curve||curve.key!==key){
+  const samples=[];let prev=0;
+  for(let i=0;i<=240;i++){
+   const d=width*(i-120)/120,ang=K.state(mid+d).planets[chosen].lambda/deg;
+   prev=i?ang+360*Math.round((prev-ang)/360):ang;samples.push([d,prev]);
+  }
+  const zero=samples[120][1],val=samples.map(v=>[v[0],v[1]-zero]),limit=Math.max(...val.map(v=>Math.abs(v[1])))*1.1;
+  const y=v=>270-166*v/limit;
+  let out=text(300,44,p.name+'  ·  apparent motion',colors[chosen],21);
+  out+=text(300,70,'Change in longitude from the center of the loop',muted,14);
+  const h=e.duration/2;
+  out+='<rect x="'+x(-h)+'" y="98" width="'+(x(h)-x(-h))+'" height="344" fill="#392e34"/>';
+  for(const f of [-1,-.5,0,.5,1])out+=line([73,y(limit*f)],[543,y(limit*f)])+text(64,y(limit*f)+5,(limit*f).toFixed(1)+'°',muted,13,'end');
+  for(const f of [-1,0,1])out+=text(x(width*f),469,fmt(mid+width*f),muted,13);
+  for(const d of [-h,h])out+=line([x(d),98],[x(d),442],'#ffad89',1,'4 4');
+  out+=path(val.map(([d,v])=>[x(d),y(v)]),sea,2.5)+text(308,117,'RETROGRADE','#ffb298',12)+text(308,507,'Model day',gold,15);
+  curve={key,out,y,zero,val};
+ }
+ const at=day-mid,v=K.state(day).planets[chosen].lambda/deg-curve.zero,near=curve.val[Math.round(120*(1+at/width))][1];
+ return curve.out+line([x(at),98],[x(at),442],gold,1)+circle([x(at),curve.y(v+360*Math.round((near-v)/360))],6,gold);
+}
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach((b,i)=>b.onclick=()=>{mode=i;draw()});
+$('bodies').innerHTML=names.map((n,i)=>{const tag=i<5?'button':'div';return '<'+tag+' class="row '+(i>=5?'aux':'')+'"><span><i class="dot" style="background:'+colors[i]+'"></i>'+n+'</span><span></span><span></span></'+tag+'>'}).join('');
+const rows=[...$('bodies').children];rows.slice(0,5).forEach((b,i)=>b.onclick=()=>{chosen=i;stopAt=null;draw()});
+const LIMIT=10000000;
+const inRange=d=>Number.isFinite(d)&&Math.abs(d)<=LIMIT;
+const displayDay=d=>Math.abs(d)<.000001 && d!==0 ? String(d) : String(Number(d.toFixed(6)));
+function loopLimits(p){
+ const mid=Math.round(day/p.days.num())*p.days.num(),h=.88*K.events(p).duration;
+ return [mid-h,mid+h];
+}
+function draw(){
+ const s=K.state(day),angles=s.planets.map(v=>v.lambda).concat(s.A+Math.PI,s.moonLongitude);
+ const p=P[chosen],v=s.planets[chosen],e=K.events(p);
+ tabs.forEach((b,i)=>b.classList.toggle('active',i===mode));
+ $('diagram').innerHTML=mode===0?dial(s,angles):mode===1?geom(s):graph();
+ $('caption').textContent=['Ecliptic longitude increases counterclockwise. Track spacing is schematic.','White observer · gold solar reference · teal planet circle · dashed sightline.','The vertical lines mark the two stations. Longitude is unwrapped locally.'][mode];
+ $('diagram').setAttribute('aria-label',tabs[mode].textContent+' for '+p.name);
+ const s0=K.state(day-.001),s1=K.state(day+.001),diff=s1.moonLongitude-s0.moonLongitude;
+ const speeds=s.planets.map(z=>z.speed).concat(360/Y,Math.atan2(Math.sin(diff),Math.cos(diff))/deg/.002);
+ rows.forEach((b,i)=>{b.classList.toggle('on',i===chosen);b.children[1].textContent=degrees(angles[i]);b.children[2].textContent=(speeds[i]>0?'+':'')+speeds[i].toFixed(3);b.children[2].style.color=speeds[i]<0?'#ffae90':sea});
+ $('focusName').textContent=p.name;
+ $('sense').textContent=Math.abs(v.speed)<1e-7?'Stationary':v.speed<0?'Retrograde':'Direct';
+ $('sense').style.color=v.speed<0?'#ffae90':sea;
+ $('metrics').innerHTML=[['Shaft · '+p.output,String(p.nu)+' / yr'],['Synodic interval',fmt(p.days.num())+' d'],['Retrograde span',fmt(e.excursion)+'°'],['Duration',fmt(e.duration)+' d']].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('');
+ if(document.activeElement!==$('day'))$('day').value=displayDay(day);
+ $('next').disabled=!inRange(day+p.days.num());
+ $('previous').disabled=!inRange(day-p.days.num());
+ $('back').disabled=!inRange(day-1);
+ $('forward').disabled=!inRange(day+1);
+ $('loop').disabled=!loopLimits(p).every(inRange);
+ $('scrub').value=(day/Y-Math.floor(day/Y))*100000;
+}
+function run(v){playing=v;then=performance.now();$('play').textContent=playing?'Ⅱ Pause':'▶ Play'}
+function seek(d){
+ run(false);stopAt=null;
+ const reject=message=>{
+  $('day').value=displayDay(day);
+  $('notice').textContent=message+' The previous day is unchanged.';
+  $('scrub').value=(day/Y-Math.floor(day/Y))*100000;
+  return false;
+ };
+ if(!inRange(d))return reject('Enter a day between −10,000,000 and +10,000,000.');
+ try{ K.state(d); }catch(err){
+  if(err.message!=='Exponent outside range')throw err;
+  return reject('The exponent is outside the supported range.');
+ }
+ $('notice').textContent='';day=d;draw();return true;
+}
+$('day').onchange=()=>{
+ const d=$('day').valueAsNumber;
+ $('day').blur();seek(d);
+};
+$('day').onfocus=()=>run(false);
+$('play').onclick=()=>{$('notice').textContent='';stopAt=null;run(!playing)};
+$('scrub').oninput=()=>seek(Y*(Math.floor(day/Y)+Math.min(.99999999,Number($('scrub').value)/100000)));
+$('zero').onclick=()=>seek(0);$('back').onclick=()=>seek(day-1);$('forward').onclick=()=>seek(day+1);
+$('previous').onclick=()=>seek(day-P[chosen].days.num());$('next').onclick=()=>seek(day+P[chosen].days.num());
+$('loop').onclick=()=>{
+ const p=P[chosen],e=K.events(p),[start,end]=loopLimits(p);
+ if(!inRange(end)||!seek(start))return;
+ mode=2;draw();stopAt=end;$('speed').value=e.duration<35?'1':'5';run(true);
+};
+$('speed').onchange=()=>stopAt=null;
+function frame(now){
+ if(playing&&now-then>=32){
+  const target=day+Math.min(.25,(now-then)/1000)*Number($('speed').value);then=now;
+  if(stopAt!==null&&target>=stopAt)seek(stopAt);
+  else if(Math.abs(target)>=LIMIT){
+   seek(Math.sign(target)*LIMIT);$('notice').textContent='Playback reached the day limit.';
+  }else{day=target;draw()}
+ }
+ requestAnimationFrame(frame);
+}
+function table(headers,rows){return '<div class="scroll"><table><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table></div>'}
+$('proof').innerHTML='<h3>1. Construct the radial scale</h3><p>Begin with the central breadth of 100,000 yojanas, count half of it radially and add the first ocean. Double successive island widths and give each ocean the same width as its island. The unique fixed point of the boundary dilation is '+Number(G.pivot.num()).toLocaleString('en-US')+' yojanas.</p>'+
+ table(['Island','Inner edge','Midline','Shifted midline','Pitch units'],G.rings.map((r,i)=>[['Plakṣa','Śālmali','Kuśa','Krauñca','Śāka','Puṣkara'][i],...[r.inner,r.middle,r.middle.minus(G.pivot)].map(a=>a.num().toLocaleString('en-US')),r.pitch]))+
+ '<h3>2. Register the dials</h3><p>The last midline divided by the short axle gives '+G.projection+'. Adopt this ratio as the projection slope. In units of 200,000 yojanas, the projected Sun, Moon and stellar dials are '+G.dials.join(', ')+'. The assumed solar–lunar arithmetic mean gives a = '+G.a+'. The last five shifted midlines supply the planetary pitches in height order.</p>'+
+ '<h3>3. Solve the contacts</h3><div class="equation">a(p − X) = DX &nbsp; · &nbsp; a(q − F) = DF <br>2C = X + F &nbsp; (from equal side gears)</div><p>The solver includes both return idlers and opposed pinion pairs. It enumerates the annual connections using the assumed direct transfer of one relative rolling motion between cells and the required inner or outer direction. The equal gears impose the midpoint. With two identical cells at these pitches and positive differential weights, direct transfer also requires that symmetry. The textual axle lengths alone do not determine it.</p>'+
+ table(['Module','Base D','Annual port','Outputs'],M.modules.map(m=>[m.tag,m.D,m.drive,m.picks.join(' · ')]))+
+ '<h3>4. Read the sky</h3><div class="equation">λ = arg [r exp(iνΘ) − exp(iΘ)]</div><p>The radius r comes from the assigned shifted inner edge divided by the geometric mean of the Venus and Mars edges. The angular rate ν is the solved shaft speed. The epoch, planetary order, vacant rank and paired grouping are frozen model choices. The lunar periods and year are supplied time standards. The dial shows projected lunar longitude. Its speed uses a centered difference over ±0.001 day.</p>';
+$('periods').innerHTML=table(['Body','ν','Return (yr)','Annual step','Returns to close','Years','Reverse (d)','Arc (°)'],P.map(p=>[p.name,p.nu,p.s,p.step,p.order,p.closure,fmt(K.events(p).duration),fmt(K.events(p).excursion)]))+'<p>The interval is one turn of the planet relative to the annual shaft. Annual step is the forward fractional turn. Closure requires both phases to return. These are ideal H0 predictions.</p>';
+$('eqs').innerHTML=table(['Row','Coefficients × shaft, sum = 0'],M.rows.map((r,i)=>[i+1,Object.entries(r).map(([n,b])=>b+' × '+n).join(' + ').replaceAll('+ -','− ')]));
+function save(body,name,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+$('json').onclick=()=>save(JSON.stringify(M,null,2),'kala-ledger.json','application/json');
+$('csv').onclick=()=>{let lines=['day,body,longitude_deg,speed_deg_day,transported_x,transported_y,transported_z'];for(let i=0;i<366;i++){let s=K.state(day+i);for(let p of s.planets)lines.push([s.day,p.name,(p.lambda/deg+360)%360,p.speed,...p.vector].join(','))}save(lines.join('\n'),'kala-positions.csv','text/csv')};
+draw();requestAnimationFrame(frame);
+
+</script>
+</html>
