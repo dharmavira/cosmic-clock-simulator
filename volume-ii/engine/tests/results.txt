@@ -1,0 +1,17 @@
+Rows, shafts, rank: 36 35 34
+Mercury inner.H 13/3 3/10 109.57691 21.40129 10.86456
+Venus inner.F 13/8 8/5 584.41018 40.42491 12.60176
+Mars outer.C 23/43 43/20 785.30117 76.50997 26.03945
+Jupiter outer.X 3/43 43/40 392.65059 125.89284 10.08484
+Saturn terminal.X 3/83 83/80 378.95347 129.08967 4.66035
+Returns: 155 max residual rad 2.4492935982947064e-16 station deg/day 3.676666357258207e-15 excursion deg 1.1368683772161603e-13
+V12 Git blob 07ecedf1ee743554e90c0126cbc894e673a3d9f3
+{
+  epochs: 73214,
+  longitudeComparisons: 366070,
+  skyVectors: 512498,
+  maxRate: 8.881784197001252e-16,
+  maxAngle: 4.4941828036826337e-13,
+  maxSky: 5.867164521581944e-11
+}
+PASS against frozen H0. Implementation parity only.
