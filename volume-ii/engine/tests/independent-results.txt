@@ -1,0 +1,14 @@
+Matched all rows, all normalized speeds, six rings, dials and embedded sources.
+Nullities with one row removed (one based): [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]
+Mercury duration, arc 21.4012914296 10.8645641606
+Venus duration, arc 40.4249148573 12.6017559393
+Mars duration, arc 76.5099689795 26.0394477772
+Jupiter duration, arc 125.8928362529 10.0848382362
+Saturn duration, arc 129.0896673272 4.6603492740
+Fig 8.1 max error in deg 1.4499244031138946e-13
+Appendix A {((Fraction(8, 13), Fraction(3, 13), Fraction(23, 43), Fraction(3, 43), Fraction(3, 83)), (0, 1, 2, 3), Fraction(1, 2)), ((Fraction(8, 13), Fraction(3, 13), Fraction(23, 43), Fraction(3, 43), Fraction(3, 83)), (0, 2, 1, 3), Fraction(43, 52))}
+Appendix B strict thresholds pass.
+CSV: longitude deg, speed deg/day, vector max errors [8.526512829121202e-14, 3.343832623185249e-15, 1.2412670766236366e-15]
+PASS
+Proposition 5.3: all strict inequalities and unique weight verified.
+Lunar projection and centered differences passed.
