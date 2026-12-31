@@ -1,0 +1,18 @@
+✓ 36 constraints · rank 34 · 1 input
+Export 1830 rows. Mars from epoch
+0 0.0 -0.57954
+10 -5.56771 -0.51262
+20 -9.92011 -0.34713
+30 -12.41051 -0.15079
+38 -13.01917 -0.00435
+39 -13.01502 0.01259
+50 -11.93927 0.17597
+Mars +1 return
+Mars advanced counterclockwise by 54 degrees.
+['Mercury', 10, 1095.76908, 0, '180.00°']
+['Venus', 5, 2922.05088, 0, '180.00°']
+['Mars', 20, 15706.023480000002, 3.637978807091713e-12, '0.00°']
+['Jupiter', 40, 15706.023480000002, 3.637978807091713e-12, '0.00°']
+['Saturn', 80, 30316.27788000005, 5.093170329928398e-11, '0.00°']
+Range, exponent, recovery, playback and mobile layout passed.
+Exceptions []
